@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Octode — تكت وحجوزات</title>
+  <meta name="theme-color" content="#06182c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Octode">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="app.css">
+  <!-- The paper. Two page rules, one portrait and one landscape, both in the
+       document before any print starts; print.js disables the one that does not
+       match the sheet in front of him. A named @page was ignored by his phone,
+       and a rule injected at print time could be gone again before the dialog
+       read it, so the rule that applies is always one that was already here.
+       Portrait is the one left switched on: if the script never runs, the
+       ticket still comes out A4 and upright. -->
+  <style id="pg-portrait">@page { size: A4 portrait; margin: 8mm; }</style>
+  <style id="pg-landscape" media="not all">@page { size: A4 landscape; margin: 8mm; }</style>
+  <!-- The morning pack is one document carrying two papers: the day sheet and
+       the CDWS notice are portrait, the boat list is landscape. Named pages let
+       each section say which paper it belongs to, and the print service switches
+       between them inside one job — one tap, one dialog. Live only while the
+       pack is being printed. -->
+  <style id="pg-mixed" media="not all">@page { size: A4 landscape; margin: 8mm; } @page pkp { size: A4 portrait; margin: 8mm; } @page pkl { size: A4 landscape; margin: 8mm; }</style>
+  <!-- The disabled attribute on a <style> is not honoured by the browser: the
+       landscape rule would be live from the first paint and, being second, it
+       would win. It is switched off here, at the top of the page, so a print
+       started from the browser's own menu is portrait before any script runs. -->
+  <script>document.getElementById('pg-landscape').disabled = true;</script>
+  <!-- The opening face. Inline, so it paints before anything else and the app
+       never shows a grey box on a cold start. His sequence and his timing: the
+       last bar segment fills at 5.5s and the screen leaves on that beat. A tap
+       anywhere leaves sooner. -->
+  <style id="splash-css">
+    #splash{position:fixed;inset:0;z-index:9999;background:#06182c;color:#eaf4fb;
+      display:flex;align-items:center;justify-content:center;overflow:hidden;
+      font-family:system-ui,"Segoe UI",Tahoma,sans-serif;transition:opacity .3s ease}
+    #splash.gone{opacity:0;pointer-events:none}
+    #splash .s-glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#19c3d233,transparent 60%);opacity:0}
+    #splash.on .s-glow{animation:sgl 5s ease-in-out .3s infinite alternate}
+    @keyframes sgl{from{opacity:.2}to{opacity:1}}
+    #splash .s-in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px;text-align:center}
+    /* The launch icon: the octopus at 128px in the middle of the screen, every
+       cell there, nothing else. Android shows this while the page boots; the
+       first frame of the splash is the same picture, so the handover is silent.
+       It then fades out over 180ms while the body builds itself below. */
+    #s-icon{position:absolute;left:50%;top:50%;width:128px;height:128px;transform:translate(-50%,-50%);pointer-events:none}
+    #s-icon .c{fill:#19c3d2}
+    #s-icon .c.e{fill:#e9b94a}
+    #splash.on #s-icon{animation:siconout .18s ease forwards .15s}
+    @keyframes siconout{to{opacity:0}}
+    #s-oct{width:min(62vw,230px);height:auto;overflow:visible}
+    #splash .c{fill:#19c3d2;transform-box:fill-box;transform-origin:center}
+    #splash .c.e{fill:#e9b94a}
+    /* Each cell sits in its own group: the group carries the drop, the cell
+       carries the blink or the wiggle, so the fall and the eye or the tentacle
+       are two animations on two elements and never cancel each other. */
+    #splash .cw{opacity:0;transform-box:fill-box;transform-origin:center}
+    #splash.on .cw{animation:sdrop .6s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(var(--d) + .15s)}
+    #splash.on .c.e{animation:sblink 3.2s ease-in-out infinite;animation-delay:2.8s}
+    #splash.on .c.t{animation:swig 1.5s ease-in-out infinite alternate;animation-delay:2.6s}
+    @keyframes sdrop{from{opacity:0;transform:translateY(-34px) scale(.3)}to{opacity:1;transform:none}}
+    @keyframes sblink{0%,90%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+    @keyframes swig{from{transform:translateX(0)}to{transform:translateX(var(--w))}}
+    #s-wm{direction:ltr;margin:14px 0 0;font:800 clamp(40px,12vw,54px)/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;display:flex}
+    #s-wm span{opacity:0;display:inline-block}
+    #s-wm .k{color:#19c3d2}
+    #splash.on #s-wm span{animation:srise .5s cubic-bezier(.2,1.4,.4,1) forwards;animation-delay:calc(2.1s + var(--i)*.09s)}
+    @keyframes srise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+    #s-wv path{stroke-dasharray:200;stroke-dashoffset:200}
+    #splash.on #s-wv path{animation:sdr .8s ease forwards 2.9s}
+    @keyframes sdr{to{stroke-dashoffset:0}}
+    #splash .s-tag{margin:4px 0 14px;color:#8fb0c8;font-size:16px;opacity:0}
+    #splash.on .s-tag{animation:sfd .7s ease forwards 3.2s}
+    @keyframes sfd{to{opacity:1}}
+    /* The empty slots wait for the bar's own beat: at 0.15s the screen is the
+       octopus alone, exactly what Android was already showing, and the slots
+       arrive just before the first one fills. */
+    #s-bar{display:flex;gap:5px;direction:ltr;opacity:0}
+    #splash.on #s-bar{animation:sbarin .4s ease forwards 3.3s}
+    @keyframes sbarin{to{opacity:1}}
+    #s-bar i{width:20px;height:9px;border-radius:2px;background:#ffffff22}
+    #splash.on #s-bar i{animation:sfill .25s forwards;animation-delay:calc(3.4s + var(--i)*.22s)}
+    @keyframes sfill{to{background:#19c3d2}}
+    #splash .b{position:absolute;bottom:-20px;background:#19c3d2;opacity:0}
+    #splash.on .b{animation:sup linear infinite}
+    @keyframes sup{0%{transform:translateY(0);opacity:0}10%{opacity:.3}100%{transform:translateY(-115vh);opacity:0}}
+    @keyframes sfade{from{opacity:0}to{opacity:1}}
+    /* A phone with "Remove animations" on still gets the sequence, the beats and
+       the five and a half seconds; what it does not get is anything travelling
+       across the screen. Cells fade where they sit, the eyes do not blink and
+       the tentacles do not wiggle. */
+    @media (prefers-reduced-motion:reduce){
+      #splash.on .cw{animation-name:sfade;animation-timing-function:linear}
+      #splash.on .c.e{animation:none}
+      #splash.on .c.t{animation:none}
+      #splash.on .s-glow{animation:none;opacity:.55}
+      #splash .b{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div id="splash" aria-hidden="true">
+    <div class="s-glow"></div>
+    <svg id="s-icon" viewBox="14 14 71.2 71.2" aria-hidden="true"></svg>
+    <div class="s-in">
+      <svg id="s-oct" viewBox="8 8 84 84" role="img" aria-label="Octode"></svg>
+      <h1 id="s-wm"></h1>
+      <svg id="s-wv" width="130" height="14" viewBox="0 0 130 14" aria-hidden="true"><path d="M4 8Q19 0 34 8T64 8T94 8T126 8" stroke="#e9b94a" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+      <p class="s-tag" dir="ltr">Sea trips, one tap.</p>
+      <div id="s-bar" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="topstrip" id="topstrip">
+    <span class="ts-wx" id="ts-wx" dir="ltr">—</span>
+    <span class="ts-sync" id="ts-sync" hidden role="button" tabindex="0"></span>
+    <span class="ts-clock" id="ts-clock" dir="ltr"></span>
+    <span class="ts-date" id="ts-date"></span>
+  </div>
+  <div id="app"><div class="screen center"><p class="muted">جارٍ التحميل…</p></div></div>
+  <!-- The OCR engine (67 KB) and the QR reader (257 KB) are not on this page:
+       they are fetched the moment a scan starts. Loading them with the page put
+       324 KB in front of the sign-in screen on every phone, on the network a
+       seller actually has at 07:00. The modules below are preloaded so they come
+       down together instead of one after another behind the first import. -->
+  <link rel="modulepreload" href="js/db.js">
+  <link rel="modulepreload" href="js/sync.js">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/print.js">
+  <link rel="modulepreload" href="js/lang.js">
+  <link rel="modulepreload" href="js/mrz.js">
+  <link rel="modulepreload" href="js/countries.js">
+  <link rel="modulepreload" href="js/xlsx.js">
+  <link rel="modulepreload" href="js/qr.js">
+  <link rel="modulepreload" href="js/seed-hotels.js">
+  <link rel="modulepreload" href="js/seed-boats.js">
+  <script>
+    // The opening face: the launch icon's octopus, then his cascade, then the
+    // card. It takes itself away at 5.5s, the beat his last bar segment fills
+    // on, or on the first tap once it has had 1.5s to show itself. The app
+    // boots underneath it, so nothing waits on the animation.
+    //
+    // It plays when the page loads, and again when the app comes back to the
+    // foreground after being away at least five minutes - the same window as
+    // the idle lock in app.js - so picking the phone up again opens the app the
+    // way opening it cold does, while a hop to WhatsApp and back does not cost
+    // him the sequence in the middle of a ticket.
+    (function () {
+      var splash = document.getElementById('splash');
+      if (!splash) return;
+      var G = ['..XXXX..', '.XXXXXX.', 'XXXXXXXX', 'XXEXXEXX', 'XXXXXXXX', '.X.XX.X.', 'X..XX..X', '.X....X.'];
+      var NS = 'http://www.w3.org/2000/svg';
+      var oct = document.getElementById('s-oct');
+      var icon = document.getElementById('s-icon');
+      var reduce = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+      var AWAY_MS = 5 * 60 * 1000; // IDLE_LOCK_MS in app.js
+      var SKIP_AFTER = 1500;       // a touch before this is the launch, not a skip
+      var playing = false, startedAt = 0, timer = null, hiddenAt = 0, startPending = false;
+
+      function cell(cls, x, y, i) {
+        var r = document.createElementNS(NS, 'rect');
+        r.setAttribute('x', 14 + x * 9);
+        r.setAttribute('y', 14 + y * 9);
+        r.setAttribute('width', 8.2);
+        r.setAttribute('height', 8.2);
+        r.setAttribute('rx', 1.2);
+        r.setAttribute('class', 'c' + cls);
+        r.style.setProperty('--w', (x % 2 ? 1.6 : -1.6) + 'px');
+        return r;
+      }
+      G.forEach(function (row, y) {
+        for (var x = 0; x < 8; x++) {
+          var ch = row[x];
+          if (ch === '.') continue;
+          var cls = (ch === 'E' ? ' e' : '') + (y >= 5 ? ' t' : '');
+          // the launch icon: the same cells, still
+          icon.appendChild(cell(cls, x, y));
+          // the card: each cell in its own group, so the drop and the blink or
+          // the wiggle are two animations on two elements and cannot cancel
+          var g = document.createElementNS(NS, 'g');
+          g.setAttribute('class', 'cw');
+          g.appendChild(cell(cls, x, y));
+          g.style.setProperty('--d', y * 90 + x * 35 + Math.random() * 120 + 'ms');
+          oct.appendChild(g);
+        }
+      });
+      var wm = document.getElementById('s-wm');
+      'Octode'.split('').forEach(function (ch, i) {
+        var sp = document.createElement('span');
+        sp.textContent = ch;
+        sp.style.setProperty('--i', i);
+        if (i > 2) sp.className = 'k';
+        wm.appendChild(sp);
+      });
+      var bar = document.getElementById('s-bar');
+      for (var i = 0; i < 8; i++) {
+        var b = document.createElement('i');
+        b.style.setProperty('--i', i);
+        bar.appendChild(b);
+      }
+      for (var j = 0; j < 12; j++) {
+        var q = document.createElement('div'), z = 4 + Math.random() * 6;
+        q.className = 'b';
+        q.style.cssText = 'left:' + Math.random() * 100 + '%;width:' + z + 'px;height:' + z + 'px;animation-duration:' + (7 + Math.random() * 7) + 's;animation-delay:' + Math.random() * 6 + 's';
+        splash.appendChild(q);
+      }
+      function play() {
+        if (playing) return;
+        // Never start the sequence behind something else: on Android the launch
+        // screen Chrome draws from the manifest sits over the page while it
+        // boots, and a sequence started at parse time plays its first two
+        // seconds behind it and is over before the phone shows the page.
+        if (document.hidden) { startPending = true; return; }
+        startPending = false;
+        clearTimeout(timer);
+        splash.style.display = '';
+        splash.classList.remove('gone');
+        splash.classList.remove('on');
+        void splash.offsetWidth; // start every animation again from zero
+        splash.classList.add('on');
+        playing = true;
+        startedAt = Date.now();
+        timer = setTimeout(leave, 5500);
+      }
+      function leave() {
+        if (!playing) return;
+        playing = false;
+        clearTimeout(timer);
+        splash.classList.add('gone');
+        setTimeout(function () {
+          if (playing) return; // asked back while it was fading
+          splash.classList.remove('on');
+          splash.style.display = 'none';
+        }, 320);
+      }
+      function skip() {
+        if (!playing || Date.now() - startedAt < SKIP_AFTER) return;
+        leave();
+      }
+      ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+        window.addEventListener(ev, skip, { passive: true });
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { hiddenAt = Date.now(); return; }
+        if (startPending) { play(); return; }
+        if (!hiddenAt) return;
+        var away = Date.now() - hiddenAt;
+        hiddenAt = 0;
+        if (away >= AWAY_MS) play();
+      });
+      // The first play waits for the page to be painted: two frames after the
+      // document is parsed, plus a short beat for the browser to take the
+      // launch screen down.
+      function startWhenPainted() {
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            setTimeout(play, 80);
+          });
+        });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startWhenPainted, { once: true });
+      else startWhenPainted();
+    })();
+  </script>
+  <script type="module" src="js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      // A phone that already had the app keeps running the cached copy for the
+      // first load after a deploy. When a new worker takes over, say so with one
+      // bar and let a tap load the new version — never reload under his hands.
+      // The bar is a block at the top of the page, in the flow, so the page makes
+      // room for it: it can never sit on top of a control on any screen, and it
+      // stays there until it is tapped.
+      //
+      // A first install has no old version to replace, so it says nothing: the
+      // bar is for a phone that is running yesterday's copy, not for a phone
+      // that has just opened the app for the first time.
+      const hadController = !!navigator.serviceWorker.controller;
+      const bar = (text, onTap) => {
+        let el = document.getElementById('sw-bar');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'sw-bar';
+          el.className = 'sw-bar';
+          el.setAttribute('role', 'button');
+          el.tabIndex = 0;
+          document.body.insertBefore(el, document.body.firstChild);
+        }
+        el.textContent = text;
+        el.onclick = onTap;
+        el.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') onTap();
+        };
+      };
+      window.addEventListener('load', () => {
+        navigator.serviceWorker
+          .register('sw.js')
+          .then((reg) => {
+            if (reg.waiting && navigator.serviceWorker.controller) {
+              bar('فيه نسخة جديدة من التطبيق — اضغط للتحديث', () => location.reload());
+            }
+            reg.addEventListener('updatefound', () => {
+              const nw = reg.installing;
+              if (!nw) return;
+              nw.addEventListener('statechange', () => {
+                if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                  bar('فيه نسخة جديدة من التطبيق — اضغط للتحديث', () => location.reload());
+                }
+              });
+            });
+          })
+          .catch(() => {});
+      });
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController) return;
+        if (document.getElementById('sw-bar')) return;
+        bar('اتحدّث التطبيق — اضغط لإعادة التحميل', () => location.reload());
+      });
+    }
+  </script>
+</body>
+</html>

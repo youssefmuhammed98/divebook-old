@@ -1,0 +1,2216 @@
+/* DiveDesk — dark navy skin.
+   Deep navy page, slightly lighter cards, muted blue-grey labels, cyan for
+   secondary actions and active tabs, amber for the primary action.
+   Print keeps white paper: the A4 sheets are documents, not screens. */
+
+:root {
+  --bg: #06182c;
+  --bg-deep: #04121f;
+  --card: #0d2b47;
+  --card-2: #0f3252;
+  --field: #0c2a42;
+  --line: #17395a;
+  --line-soft: #122f4c;
+  --text: #eaf4fb;
+  --muted: #93b0c6;
+  --muted-2: #6f8ca3;
+  --cyan: #19c3d2;
+  --cyan-ink: #04202a;
+  --amber: #e9b94a;
+  --amber-ink: #1a2432;
+  --ok: #46d39a;
+  --bad: #ff7a6e;
+  --warn: #e9b94a;
+  --radius: 18px;
+  --nav-h: 116px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  /* Nothing may push the page sideways: a wide table scrolls inside its own
+     box, and the page itself never does. */
+  max-width: 100%;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+body { padding-bottom: max(calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 48px), calc(var(--nav-clear, 0px) + 56px)); }
+body.no-nav { padding-bottom: 24px; }
+/* The bar floats above the bottom edge, so the strip of page behind that gap is
+   covered by a backdrop in the page colour. Without it the ticket shows through
+   under the bar. */
+body::after {
+  content: ''; position: fixed; left: 0; right: 0; bottom: 0;
+  height: calc(10px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg); z-index: 19; pointer-events: none;
+}
+body.no-nav::after { display: none; }
+
+h1, h2, h3 { margin: 0 0 8px; font-weight: 700; }
+h2.section { font-size: 14px; color: var(--muted); margin: 22px 4px 10px; font-weight: 600; }
+
+.screen { max-width: 520px; margin: 0 auto; padding: 0 16px 24px; }
+.screen.center {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 82vh; text-align: center;
+}
+.brand { font-size: 26px; color: var(--text); margin-top: 20px; }
+.brand-logo { height: 34px; width: auto; display: block; }
+.muted { color: var(--muted); }
+.center { text-align: center; }
+.hint { color: var(--muted-2); font-size: 12.5px; margin-top: 8px; display: block; line-height: 1.5; }
+/* The line under «افتح البيانات» on the new-device screen: what it is doing, or
+   why it did not work. It keeps its height so the button does not jump. */
+#join-msg { min-height: 2.6em; }
+#join-msg[data-kind='wait'] { color: var(--amber); }
+#join-msg[data-kind='err'] { color: #ff7b72; }
+#join-msg[data-kind='ok'] { color: #35c28a; }
+.ltr { direction: ltr; text-align: left; }
+
+/* --- top bar ---------------------------------------------------------- */
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 14px 0 10px; position: sticky; top: 0; z-index: 5;
+  background: linear-gradient(var(--bg) 78%, rgba(6, 24, 44, 0));
+}
+.topbar .brand { text-align: start; margin: 0; }
+.brand-name { font-size: 19px; font-weight: 800; letter-spacing: .2px; }
+.brand-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+.round-btn {
+  flex: none; width: 46px; height: 46px; border-radius: 14px; border: none;
+  background: linear-gradient(160deg, #23c8d8, #158ba0);
+  color: #f2fdff; font-size: 19px; display: grid; place-items: center;
+  box-shadow: 0 6px 16px rgba(25, 195, 210, .22);
+}
+.round-btn.blank { background: transparent; box-shadow: none; }
+.round-btn:active { transform: scale(.96); }
+
+/* --- bottom nav ------------------------------------------------------- */
+
+.bottom-nav {
+  /* Anchored to both viewport edges with an automatic width, so the bar can
+     never start outside the page or end past it. The 12px gap comes from the
+     insets themselves; box-sizing keeps the padding inside. */
+  position: fixed; left: 12px; right: 12px; width: auto; box-sizing: border-box;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; align-items: stretch;
+  background: var(--card); border-radius: 22px; padding: 8px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .45); z-index: 20; max-width: 496px; margin-inline: auto;
+}
+.nav-item {
+  border: none; background: transparent; color: var(--muted); border-radius: 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 9px 4px; font-size: 12px; font-family: inherit; font-weight: 600;
+}
+.nav-item .ic { vertical-align: -0.18em; flex: none; }
+.nav-ic { font-size: 17px; line-height: 1; }
+.nav-item.on { color: var(--cyan); }
+.nav-item.cam { border-radius: 16px; }
+.nav-item.cam.on { background: var(--amber); color: var(--amber-ink); }
+.nav-item.cam .nav-ic { font-size: 18px; }
+.nav-item.cam .nav-lb { font-weight: 700; }
+
+/* --- cards, stats, trips --------------------------------------------- */
+
+.card { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+.card.tight { padding: 6px 0; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.stat { background: var(--card); border-radius: 16px; padding: 14px 8px; text-align: center; }
+.stat b { display: block; font-size: 26px; font-weight: 800; color: var(--amber); line-height: 1.25; }
+.stat.rev b { color: var(--amber); }
+.stat span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.trip-card { background: var(--card); border-radius: var(--radius); overflow: hidden; margin-bottom: 14px; }
+.trip-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 16px; border-bottom: 1px solid var(--line-soft); text-decoration: none; color: inherit;
+  width: 100%; background: none; border-inline: none; border-top: none; font-family: inherit; text-align: start;
+}
+.trip-row:last-child { border-bottom: none; }
+.trip-row:active { background: var(--card-2); }
+.trip-main { min-width: 0; flex: 1; }
+.trip-name { display: block; font-size: 15px; font-weight: 700; color: var(--text); }
+.trip-boat { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.trip-meta { display: flex; align-items: center; gap: 6px; flex: none; }
+
+.pill {
+  font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+}
+.pill.dive { background: #12293f; color: var(--amber); }
+.pill.snorkel { background: #0d3c49; color: #7fe3ee; }
+.pill.count { background: #10293f; color: var(--muted); font-weight: 600; }
+
+/* --- buttons ---------------------------------------------------------- */
+
+button { font-family: inherit; font-size: 16px; cursor: pointer; }
+button:disabled { opacity: .55; }
+
+.btn-amber, button.primary {
+  background: var(--amber); color: var(--amber-ink); border: none; border-radius: 16px;
+  padding: 17px 18px; font-size: 17px; font-weight: 800; width: 100%; margin-top: 6px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+button.primary.big { padding: 19px; }
+.btn-cyan, button.cyan {
+  background: var(--cyan); color: var(--cyan-ink); border: none; border-radius: 16px;
+  padding: 16px 18px; font-size: 16.5px; font-weight: 800; width: 100%; margin-top: 6px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+button.ghost {
+  background: #0e2f4d; color: #cfe6f2; border: 1px solid var(--line); border-radius: 14px;
+  padding: 13px 16px; width: 100%; margin-top: 8px; font-weight: 600;
+}
+button.ghost.small { width: auto; padding: 11px 16px; font-size: 13.5px; margin: 0; min-height: 40px; }
+button.link { background: none; border: none; color: var(--cyan); font-size: 13.5px; padding: 10px 8px; min-height: 40px; }
+.btn-row { display: flex; gap: 10px; margin: 10px 0 6px; }
+.btn-row > * { flex: 1; margin-top: 0; }
+/* The CDWS notice carries two actions: copy the text, or take the same notice
+   as a spreadsheet. Both get the primary's height and no wrapping, so the pair
+   reads as one row of two buttons instead of two different sizes, and neither
+   label breaks onto a second line on a narrow phone. */
+.notify-actions > button { height: 54px; margin-top: 0; white-space: nowrap; }
+.notify-actions > .ghost {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 12px; font-size: 16px; border-radius: 16px; margin-top: 0;
+}
+.stack { display: grid; gap: 10px; }
+
+/* --- forms ------------------------------------------------------------ */
+
+.form label { display: block; margin-bottom: 12px; font-size: 12.5px; color: var(--muted); }
+.form select, .filters select { text-overflow: ellipsis; }
+.form input, .form select, .form textarea, .filters input, .filters select {
+  width: 100%; margin-top: 6px; padding: 13px 14px; font-size: 16px;
+  border: 1px solid var(--line); border-radius: 13px; background: var(--field);
+  color: var(--text); font-family: inherit;
+}
+.form textarea { min-height: 96px; }
+.form input::placeholder, .form textarea::placeholder { color: var(--muted-2); }
+.form input:focus, .form select:focus, .form textarea:focus, .filters input:focus, .filters select:focus {
+  outline: none; border-color: var(--cyan);
+}
+.form select { appearance: none; background-image: none; }
+.form input.ltr, .ltr { direction: ltr; text-align: left; }
+.form input[readonly] { color: var(--muted); }
+.input-wrap { position: relative; display: block; }
+.lbl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+/* Grid children default to min-width:auto, so a date input or a long value can
+   push the whole page wider than the phone. */
+/* A guest on the phone: the name gets its own line and every field is a chip
+   that wraps as a whole value. Six columns in a 390px table broke "Anna
+   Mueller" into "Ann a Mue ller" and the date into "02/0 4/19 90". */
+.boat-guests { display: flex; flex-direction: column; }
+.bg-row { padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
+.bg-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.bg-name { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 700; font-size: 15px; word-break: normal; overflow-wrap: normal; }
+.bg-who { min-width: 0; }
+.bg-n { font-size: 12px; opacity: 0.6; font-variant-numeric: tabular-nums; }
+.bg-tag { font-size: 10px; font-weight: 800; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; opacity: 0.85; }
+.bg-board { font-size: 12px; font-weight: 600; opacity: 0.8; }
+.bg-drop { margin-inline-start: auto; }
+.bg-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; }
+.bg-i { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.bg-i i { font-style: normal; font-size: 11px; opacity: 0.6; }
+.bg-i b { font-weight: 600; font-size: 13px; }
+.bg-i b.np { color: #ffb3aa; }
+
+/* The party on one ticket: a row per extra guest, numbered like the boat list
+   so the paper and the phone read in the same order. */
+.party-row { border: 1px solid var(--line, #2b4a66); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+.party-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.party-n { font-weight: 700; font-size: 14px; opacity: 0.9; }
+.party-row .field-grid label { font-size: 12px; }
+.scan-party { margin: 8px 0 10px; }
+.scan-guest { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px dashed rgba(255, 255, 255, 0.12); }
+.scan-guest:last-child { border-bottom: 0; }
+.scan-guest .sg-n { opacity: 0.6; font-variant-numeric: tabular-nums; }
+.scan-guest .sg-t { font-size: 13px; opacity: 0.75; }
+.scan-guest.on b { color: var(--ok, #6ee7a8); }
+.scan-guest.on .sg-t { opacity: 1; }
+
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.field-grid > * { min-width: 0; }
+/* A grid track of 1fr still refuses to shrink below its content, and a
+   native date input has a wide intrinsic minimum. minmax(0,1fr) plus
+   min-width:0 on the controls is what actually keeps the form inside the
+   card at 390px. */
+.field-grid input, .field-grid select, .field-grid textarea { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.form input, .form select, .form textarea, .filters input, .filters select { min-width: 0; max-width: 100%; }
+.screen { max-width: 520px; width: 100%; }
+.field-grid .span2 { grid-column: 1 / -1; }
+@media (max-width: 360px) { .field-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: #cfe2ee; margin: 6px 0 12px; }
+.check input { width: 22px; height: 22px; margin: 0; accent-color: var(--cyan); flex: none; }
+
+.chip { font-size: 13px; padding: 3px 9px; border-radius: 999px; background: #12304c; color: var(--muted); white-space: nowrap; }
+.chip.ok { background: #0e3d31; color: var(--ok); }
+.chip.bad { background: #40201f; color: var(--bad); font-weight: 700; }
+.badge { font-size: 10.5px; background: #3a3016; color: var(--amber); padding: 2px 7px; border-radius: 7px; }
+
+.warn { background: #3a2f14; color: #f3d08a; padding: 12px 14px; border-radius: 14px; margin-bottom: 12px; font-size: 13.5px; }
+/* The running total on the ticket form: the figure the guest is told before he
+   pays. One line, and nothing at all until a price is typed. */
+/* The reasons a booking was cancelled: chips that wrap, one chosen at a time. */
+.reason-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.reason-chips .chip-btn { flex: 0 0 auto; }
+.reason-chips .chip-btn.on { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); font-weight: 700; }
+
+.pay-line { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.5; }
+.pay-line:empty { display: none; }
+
+/* The ticket numbers on this phone are running out: said once, quietly, before
+   the seller is standing in front of a guest with no signal. */
+.serial-low { color: var(--amber); font-size: 12.5px; margin: 8px 0 2px; display: block; line-height: 1.5; }
+.err { color: var(--bad); font-size: 13.5px; margin-top: 10px; }
+.err div { margin-top: 4px; }
+.ok { color: var(--ok); }
+.check-out { margin-top: 10px; font-size: 14px; }
+
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.filters input, .filters select { padding: 12px; border-radius: 13px; border: 1px solid var(--line); font-size: 15px; background: var(--field); color: var(--text); width: 100%; margin: 0; }
+
+/* --- steps, segmented tabs, capture box ------------------------------- */
+
+.seg { display: grid; gap: 8px; margin-bottom: 14px; }
+.seg.s3 { grid-template-columns: repeat(3, 1fr); }
+.seg.s4 { grid-template-columns: repeat(4, 1fr); }
+.seg-item {
+  border: none; border-radius: 14px; background: var(--card); color: #b7d2e4;
+  padding: 13px 6px; font-size: 13.5px; font-weight: 700; font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+}
+.seg-item.on { background: var(--cyan); color: var(--cyan-ink); }
+.seg-gold .seg-item.on { background: var(--amber); color: var(--amber-ink); }
+.seg.s2 { grid-template-columns: 1fr 1fr; }
+.seg-item.done { color: var(--cyan); }
+
+.capture-box {
+  border: 2px dashed #2f6f8a; border-radius: 18px; min-height: 208px;
+  display: grid; place-items: center; text-align: center; padding: 18px; margin-bottom: 14px;
+  background-image: repeating-linear-gradient(135deg, #092236 0 13px, #0c2a42 13px 26px);
+}
+.capture-box .cap-hint { color: #b6cfe0; font-size: 13.5px; line-height: 1.7; }
+.capture-box .cap-icon { font-size: 26px; display: block; margin-bottom: 6px; }
+
+/* --- ticket ----------------------------------------------------------- */
+
+.ticket-card { background: var(--card); border-radius: 20px; overflow: hidden; margin-bottom: 14px; }
+.ticket-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px 14px; }
+.ticket-centre { font-size: 16px; font-weight: 800; letter-spacing: .2px; }
+.ticket-dash { border: none; border-top: 2px dashed #2b5476; margin: 0 12px; }
+.ticket-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; padding: 16px 18px; }
+.tcell .tlabel { font-size: 11px; color: var(--muted); display: block; }
+.tcell .tvalue { font-size: 14px; font-weight: 700; color: var(--text); display: block; margin-top: 1px; word-break: break-word; }
+.ticket-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 0 12px 12px; padding: 14px; border-radius: 16px;
+  background: linear-gradient(160deg, #0a3157, #093a63);
+}
+.qr-box { background: #fff; border-radius: 12px; padding: 6px; display: grid; place-items: center; flex: none; }
+.qr-box svg { display: block; }
+.ticket-price { text-align: end; }
+.ticket-price .tlabel { font-size: 11px; color: #9dbdd4; display: block; }
+.ticket-price b { display: block; font-size: 26px; font-weight: 800; color: var(--amber); line-height: 1.2; }
+.ticket-serial { font-size: 11.5px; color: #a8c6da; margin-top: 2px; direction: ltr; text-align: end; }
+.ticket-preview { background: #fff; border-radius: var(--radius); padding: 10px; margin-bottom: 14px; }
+.ticket-preview canvas { width: 100%; height: auto; display: block; border-radius: 10px; }
+
+/* --- rows, key/value, tables ----------------------------------------- */
+
+.row {
+  display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 16px;
+  padding: 13px 15px; margin-bottom: 9px; text-decoration: none; color: inherit;
+}
+.row-main { flex: 1; min-width: 0; }
+.row-title { font-weight: 700; font-size: 15px; color: var(--text); }
+.row-sub { color: var(--muted); font-size: 12.5px; }
+.row-amount { font-weight: 800; color: var(--amber); white-space: nowrap; }
+.serial { font-size: 11px; color: var(--muted-2); font-weight: 500; direction: ltr; display: inline-block; }
+#sc-list { padding-bottom: 96px; }
+.empty { color: var(--muted); text-align: center; padding: 22px; font-size: 14px; }
+.list-total { color: var(--muted); font-size: 13px; padding: 2px 4px 10px; }
+
+.kv { background: var(--card); border-radius: 16px; overflow: hidden; }
+.kv-row { display: flex; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line-soft); font-size: 14.5px; }
+.kv-row:last-child { border-bottom: none; }
+.kv-row span { color: var(--muted); }
+.kv-row b { font-weight: 700; }
+
+table.mini { width: 100%; table-layout: fixed; border-collapse: collapse; background: var(--card); border-radius: 16px; overflow: hidden; font-size: 13.5px; }
+table.mini th, table.mini td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--line-soft); overflow-wrap: anywhere; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+table.mini th { background: #102f4d; color: var(--muted); font-weight: 600; font-size: 12px; }
+table.mini tr:last-child td { border-bottom: none; }
+
+/* ورقة اليوم: one row per boat and trip. Six table columns could not fit a
+   phone without breaking words in half, so the numbers and the two papers sit
+   on their own lines and every number carries its label. Print is untouched. */
+.sheet-rows { padding: 4px 12px; }
+/* الفندق picker: a field that opens the centre's hotels, with a search box and
+   a list that scrolls clear of the keyboard on a phone. */
+.field-block { display: flex; flex-direction: column; gap: 6px; }
+.phone-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 8px; align-items: start; }
+.phone-row .cc { text-align: center; }
+.phone-row label { margin: 0; }
+.field-block .lbl-row { font-size: 12.5px; color: var(--muted-2); }
+/* Every picker field is exactly one field tall, and so is every field beside
+   it. The label is the button's own text, not a child element, so there is no
+   inner box that can grow or wrap: one line, one height, nothing to clip. */
+.pick-field,
+.field-grid input:not([type="checkbox"]):not([type="radio"]),
+.field-grid select,
+.field-grid .date-shell,
+.field-grid .date-shell input[type="date"] {
+  height: 48px; box-sizing: border-box;
+}
+.pick-field {
+  display: block; width: 100%; min-width: 0; overflow: hidden;
+  background: var(--field); border: 1px solid var(--line); border-radius: 14px;
+  padding-block: 0; padding-left: 14px; padding-right: 40px;
+  color: var(--text); font: inherit; font-size: 14.5px; line-height: 46px;
+  /* start, not right: in English the label begins at the left and the caret
+     sits beside it on the left, instead of the label running off the card. */
+  text-align: start;
+  position: relative; white-space: nowrap; text-overflow: ellipsis;
+}
+.pick-field.pick-unset { color: var(--muted-2); }
+.pick-field .pick-caret {
+  /* The caret sits at the right in both languages: that is the trailing side in
+     English and the leading side in Arabic, which is where the eye starts. */
+  position: absolute; inset-inline-start: auto; right: 12px; top: 50%; transform: translateY(-50%);
+  font-size: 11px; line-height: 1;
+}
+.pick-value.empty { color: var(--muted-2); }
+.pick-caret { color: var(--muted-2); font-size: 11px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 16px; }
+.pick-search {
+  width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 14px;
+  padding: 12px 14px; color: var(--text); font: inherit; font-size: 15px;
+}
+.hotel-list { max-height: 42vh; overflow-y: auto; -webkit-overflow-scrolling: touch; margin-top: 8px; }
+.hotel-row {
+  display: block; width: 100%; text-align: right; background: none; border: 0;
+  border-bottom: 1px solid var(--line-soft); color: var(--text); font: inherit;
+  font-size: 14.5px; padding: 14px 4px;
+}
+.hotel-row:last-child { border-bottom: 0; }
+.hotel-row .row-en { display: block; color: var(--muted-2); font-size: 12px; margin-top: 2px; }
+.hotel-row.add { color: var(--cyan); font-weight: 600; }
+.clear-pick { display: block; margin: 12px auto 0; color: var(--muted-2); }
+.draft-note { margin-top: 14px; font-size: 13.5px; }
+/* The lock covers everything, including any sheet that was open. */
+.lock-screen { position: fixed; inset: 0; background: var(--bg); z-index: 120; display: flex; align-items: center; justify-content: center; padding: 18px; }
+.lock-card { width: 100%; max-width: 360px; text-align: center; }
+.lock-logo { width: 120px; opacity: .9; margin-bottom: 10px; }
+.lock-title { font-size: 18px; font-weight: 800; }
+.lock-who { color: var(--muted-2); font-size: 13px; margin-top: 4px; }
+.lock-dots { letter-spacing: 10px; font-size: 24px; color: var(--cyan); margin: 14px 0 6px; }
+.lock-err { color: #ff7b72; font-size: 13px; min-height: 18px; margin-top: 8px; }
+.bio-btn { display: block; width: 100%; margin-top: 12px; }
+.lock-forgot { display: block; margin: 14px auto 0; color: var(--muted-2); }
+body.is-locked #app, body.is-locked .bottom-nav, body.is-locked .sheet-back { filter: blur(2px); }
+
+.draft-note .btn-row { margin-top: 10px; }
+
+/* The trip select holds one line and cannot wrap: smaller type is what keeps a
+   long trip name whole instead of ending it in an ellipsis at 390. */
+#s-trip { font-size: 13px; }
+.sheet-row { padding: 12px 0; border-bottom: 1px solid var(--line-soft); cursor: pointer; }
+.sheet-row:last-child { border-bottom: 0; }
+.sr-main { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.sr-main b { font-size: 15.5px; font-weight: 700; color: var(--text); min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+.sr-main span { font-size: 13px; color: #b9d3e3; text-align: left; }
+.sr-nums { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 12.5px; color: var(--muted-2); }
+.sr-nums .sr-none { color: var(--amber); font-size: 12px; }
+/* After the setup is saved the boat-list button is the next thing he does, and
+   it says so. */
+#t-print-bl.armed { box-shadow: 0 0 0 2px var(--cyan); }
+.sr-nums b { color: var(--text); font-weight: 700; }
+.sr-acts { display: flex; gap: 8px; margin-top: 10px; }
+.sr-acts .chip-btn { flex: 1; text-align: center; }
+
+.sync-row { display: flex; align-items: center; justify-content: space-between; margin: 18px 4px 0; color: var(--muted-2); font-size: 12.5px; }
+.quick-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 2px; }
+.quick {
+  background: #0e2f4d; border: 1px solid var(--line); color: #cfe6f2; border-radius: 999px;
+  padding: 9px 14px; font-size: 13px; font-weight: 600;
+  /* A thumb on a wet boat: the home tiles were 35px, under the 44 the phone
+     guidelines ask for and the smallest target on the screen. 40px is the same
+     height the small buttons got, so the whole app answers the same. */
+  min-height: 40px; display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* --- accounts / pin pad / sheets -------------------------------------- */
+
+.accounts { display: grid; gap: 10px; margin-top: 18px; width: 100%; }
+.account {
+  display: flex; align-items: center; gap: 12px; background: var(--card); border: none;
+  border-radius: 16px; padding: 14px; font-size: 16.5px; color: var(--text); width: 100%; text-align: start;
+  font-family: inherit;
+}
+.avatar {
+  width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(160deg, #23c8d8, #158ba0);
+  color: #04202a; display: grid; place-items: center; font-weight: 800; font-size: 17px; flex: none;
+}
+.account .role { margin-inline-start: auto; color: var(--muted); font-size: 12.5px; }
+
+/* A sheet sits above the page's own messages: a form's status bar belongs to
+   the form, not to the picker that was opened over it. */
+.sheet-back { position: fixed; inset: 0; background: rgba(3, 12, 22, .72); display: flex; align-items: flex-end; z-index: 90; }
+.sheet { background: var(--card); color: var(--text); width: 100%; max-height: 92vh; overflow: auto; border-radius: 22px 22px 0 0; padding: 18px; }
+.pad { padding: 4px; }
+.pin-head { text-align: center; font-weight: 800; font-size: 18px; margin-bottom: 6px; }
+.pin-dots { text-align: center; letter-spacing: 8px; font-size: 22px; height: 30px; color: var(--cyan); }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.keypad button {
+  padding: 18px; font-size: 22px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--field); color: var(--text); font-family: inherit;
+}
+.keypad button:active { background: var(--card-2); }
+
+.recovery-code {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace; direction: ltr; font-size: 19px; letter-spacing: 1px;
+  background: var(--field); border: 1px dashed var(--cyan); border-radius: 14px; padding: 16px;
+  margin: 16px 0; word-break: break-all; width: 100%; color: var(--text);
+}
+.recovery-code.small-code { font-size: 14px; padding: 10px; margin: 10px 0; }
+
+.big-stat { background: var(--card); border-radius: var(--radius); padding: 22px; text-align: center; margin-bottom: 14px; }
+.big-num { font-size: 46px; font-weight: 800; color: var(--cyan); line-height: 1.1; }
+
+/* --- camera ----------------------------------------------------------- */
+
+.cam-wrap { position: relative; width: 100%; background: #000; border-radius: 18px; overflow: hidden; }
+.cam-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cam-guide { position: absolute; border: 2px dashed var(--cyan); border-radius: 10px; pointer-events: none; }
+/* Under the frame, not on it: the frame now sits at the top of the picture, so
+   a hint at the top would cover the two lines he is lining up. */
+.cam-hint { position: absolute; inset-inline: 0; top: 40%; text-align: center; color: #fff; font-size: 13px; text-shadow: 0 1px 3px #000; }
+.cam-actions { position: absolute; inset-inline: 0; bottom: 12px; display: flex; gap: 10px; padding: 0 14px; }
+.cam-actions button { flex: 1; }
+
+/* --- busy + toast ----------------------------------------------------- */
+
+#busy { position: fixed; inset: 0; background: rgba(3, 12, 22, .66); display: none; place-items: center; z-index: 95; }
+#busy.show { display: grid; }
+.busy-card {
+  background: var(--card); color: var(--text); border-radius: 18px; padding: 22px 26px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 15px; max-width: 84vw;
+}
+.sync-note-row { display: flex; align-items: center; gap: 8px; margin: 8px 2px 2px; }
+.sync-note-row.waiting { color: var(--muted); font-size: 12.5px; }
+.sync-note-row.waiting .spinner { width: 15px; height: 15px; border-width: 2px; }
+.sync-note-row.done { color: var(--muted); font-size: 12px; }
+.spinner { width: 34px; height: 34px; border: 3px solid #1d4062; border-top-color: var(--cyan); border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.toast {
+  /* Above the bottom nav, never on it and never over the top of the screen: a
+     transient message does not cover the logo, the strip or a primary button. */
+  position: fixed; inset-inline: 16px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 12px);
+  background: #10314f; color: var(--text);
+  padding: 13px 16px; border-radius: 14px; font-size: 14px; opacity: 0; transform: translateY(12px);
+  transition: .2s; pointer-events: none; z-index: 70; box-shadow: 0 10px 26px rgba(0, 0, 0, .4);
+}
+body.no-nav .toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); }
+.toast.show { opacity: 1; transform: none; }
+.toast.err { background: #4a1f1c; color: #ffd9d3; }
+.toast.warn { background: #453415; color: #ffe4a8; }
+
+/* --- print (white paper) ---------------------------------------------- */
+
+#print-area { display: none; }
+/* Laid out offscreen at the width it prints at, only long enough to measure a
+   cell before the print starts. Never seen, never on the paper. */
+/* Measured at the width it will print at, in the orientation that sheet
+   prints in: A4 portrait is 210mm less 8mm a side (194mm), landscape 297mm
+   less the same (281mm). */
+#print-area.probe { display: block; position: absolute; left: -10000px; top: 0; width: 194mm; max-width: 194mm; visibility: hidden; }
+#print-area.probe.landscape { width: 281mm; max-width: 281mm; }
+
+@media print {
+  /* Every page of a long CDWS notice is its own sheet: the next one starts at
+     the top of a new page with its own boat, trip and page number. */
+  .cdws-sheet { break-after: page; }
+  .cdws-sheet:last-child { break-after: auto; }
+  /* The page rule is not here. It is two rules in index.html, one portrait and
+     one landscape, and print.js turns on the one that matches the sheet being
+     printed. Both are in the document before any print starts, so the rule that
+     applies is always one the print service can already see: a named @page was
+     ignored by his phone, and a rule injected at print time could be gone again
+     before the dialog read it. The ticket and the day sheet are portrait, the
+     boat list and the report are landscape. */
+  html, body { background: #fff !important; color: #000 !important; }
+  body.printing #app, body.printing .topbar, body.printing .bottom-nav, body.printing .toast, body.printing #busy { display: none !important; }
+  /* Nothing fixed or sticky reaches the paper: the strip is outside #app and
+     survived the first print with the weather and the clock on the customer's
+     sheet. It and anything else pinned goes — the update bar, a sheet, the lock
+     and its PIN card, the resume-draft card, the status bar. A ticket is the
+     ticket and nothing else. */
+  .topstrip, #topstrip, .bottom-nav, nav, .toast, #toast, .sw-bar, #sw-bar,
+  .sheet-back, .lock-screen, .draft-note, .sync-row, #busy { display: none !important; }
+  body::after { display: none !important; }
+  /* The browser's own body margin is 2mm all round and the page box already
+     has the printer's margins: together they push the last line of a full
+     sheet onto a page of its own, which is a footer alone on white paper. */
+  html, body { margin: 0 !important; padding: 0 !important; }
+  /* The printable box is A4 minus its 12mm margins, stated in mm so the sheet
+     lays out on paper and on a screen preview the same way. A percentage here
+     follows the screen, not the page, and the mm column widths then overflow. */
+  /* The sheet is as wide as the page box the printer actually gives it, up to
+     A4 minus 12mm a side. A printer with wider margins hands over a narrower
+     box, and a fixed 186mm then hangs off the left edge in RTL: the first
+     column, its header and the sheet's own border go missing. */
+  #print-area { display: block; color: #000; font-size: 11pt; width: 194mm; max-width: 100%; }
+  /* A4 landscape less the same 8mm a side: the boat list and the report get
+     281mm of table. */
+  #print-area.landscape { width: 281mm; }
+  /* 186mm is A4 minus the 12mm margins above. max-width:100% is the safety net
+     for a printer that cannot honour them: the sheet then fits the printable
+     box it is actually given instead of hanging off one edge. In RTL the
+     overflow would go left, which is a ticket with its left border missing. */
+  .a4, .ds-page, .bl { width: 100%; max-width: 100%; }
+  .doc-head { border-bottom: 3px solid #0d2b47; padding-bottom: 8px; margin-bottom: 12px; }
+  .doc-head .doc-brand { font-size: 9pt; letter-spacing: 2px; color: #e9b94a; text-transform: uppercase; }
+  .doc-centre { font-size: 16pt; font-weight: 700; color: #0d2b47; }
+  .doc-title { font-size: 13pt; font-weight: 700; margin-top: 2px; }
+  .doc-sub { font-size: 10pt; color: #444; }
+  .doc-table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+  .doc-table th, .doc-table td { border: 1px solid #b9c3cc; padding: 5px 6px; text-align: right; }
+  .doc-table th { background: #e8eef3; }
+  .doc-table td.num, .doc-table th.num { text-align: left; direction: ltr; }
+  .doc-table.compact { font-size: 8.5pt; }
+  .doc-table.compact th, .doc-table.compact td { padding: 3px 4px; }
+  .doc-table tfoot td { font-weight: 700; background: #f2f6f9; }
+  .doc-table .empty { text-align: center; color: #666; }
+  .doc-foot { margin-top: 14px; display: flex; justify-content: space-between; font-size: 9pt; color: #555; }
+  .draft-badge { border: 1px dashed #b3261e; color: #b3261e; padding: 4px 8px; font-size: 9pt; margin-bottom: 10px; text-align: center; }
+  .placeholder-note { margin-top: 10px; font-size: 9pt; color: #555; }
+  .ticket-grid-print { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: 11pt; }
+  .ticket-grid-print span { color: #555; display: block; font-size: 9pt; }
+  .ticket-grid-print b { font-size: 12pt; }
+  .print-ticket-card { border: 2px solid #0d2b47; border-radius: 6px; padding: 12px; }
+  /* Two tickets to the sheet: each half is a whole ticket with its own QR, and
+     the dashed line between them is where the scissors go. */
+  /* The seller's report is eleven columns on one landscape sheet: the type is
+     small and the padding tight so a line never wraps into two. */
+  .report-lines { font-size: 8pt; }
+  .report-lines th, .report-lines td { padding: 2.5px 3px; }
+  .report-lines .nowrap { white-space: nowrap; }
+  .report-lines tfoot td { font-weight: 700; background: #f2f6f9; }
+  /* The boat column wraps instead of being cut: a two-line boat name is still a
+     boat name, a clipped one is a guess. */
+  .report-lines .boat-cell { white-space: normal; word-break: break-word; line-height: 1.15; }
+  .report-lines .cxl-tag { display: inline-block; margin-inline-start: 4px; padding: 0 4px; border: 1px solid #b3261e; border-radius: 3px; color: #b3261e; font-size: 6.4pt; vertical-align: middle; }
+  .ticket-pair { display: flex; flex-direction: column; }
+  /* Two whole tickets to one A4 sheet: the pair is measured, not hoped for. A
+     ticket with a family on it and a long hotel name grew to 161mm a copy and
+     the second copy was cut in half by the page break, so the office copy
+     reached the desk without its price or its QR. Every part of the copy is
+     tightened here and a copy is never allowed to break: if a party is so large
+     that two no longer fit, the second copy moves whole to the next sheet
+     instead of being torn. */
+  .ticket-pair .print-ticket-card { padding: 7px 9px; break-inside: avoid; page-break-inside: avoid; }
+  .ticket-pair .print-ticket-grid { font-size: 8.6pt; gap: 2px 12px; }
+  .ticket-pair .print-ticket-grid span { font-size: 7pt; }
+  .ticket-pair .print-ticket-grid b { line-height: 1.2; }
+  .ticket-pair .print-ticket-head { padding-bottom: 4px; margin-bottom: 5px; }
+  .ticket-pair .print-ticket-qr { margin-top: 6px; gap: 9px; }
+  .ticket-pair .print-ticket-qr svg { width: 26mm; height: 26mm; }
+  .ticket-cut { border-top: 1px dashed #7a8b99; margin: 5mm 0 4mm; text-align: center; }
+  .ticket-cut span { position: relative; top: -9px; background: #fff; padding: 0 8px; font-size: 8pt; color: #7a8b99; letter-spacing: 1px; }
+  /* The screen's own tab strip is app chrome: it never goes on the paper, even
+     when the print is started from the browser's menu rather than the app's
+     own print button. Those two boxes on his screenshot were the screen's
+     التكت / اليومية / البوت لست buttons, cut by the paper edge. */
+  #doc-tabs { display: none !important; }
+  .print-ticket-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px dashed #0d2b47; padding-bottom: 8px; margin-bottom: 10px; }
+  /* The name beside the whale on the ticket: the mark carries no wordmark, so
+     this line is the only thing on the paper that says whose ticket it is. */
+  .print-ticket-head .doc-brand-head { margin-bottom: 0; }
+  .print-ticket-head .doc-brand-head .doc-brand-centre { font-size: 11pt; font-weight: 800; color: #0d2b47; letter-spacing: .2px; line-height: 1.05; }
+  .print-ticket-qr { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+  .print-ticket-qr svg { display: block; }
+}
+
+/* --- small additions: read-only field, staff rows ---------------------- */
+
+.fake-input {
+  margin-top: 6px; padding: 13px 14px; font-size: 15px; color: var(--muted-2);
+  background: var(--field); border: 1px solid var(--line); border-radius: 13px;
+}
+.form label .fake-input { color: #cfe2ee; }
+
+.reset-row { margin-top: 22px; }
+.staff-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 2px; border-bottom: 1px solid var(--line-soft);
+  /* A phone narrow enough that the name and three buttons cannot share a line
+     puts the buttons under the name instead of squeezing the name into one
+     letter per line: «كريم» read down the screen is not a name any more. */
+  flex-wrap: wrap;
+}
+.staff-row:last-child { border-bottom: none; }
+.staff-main { flex: 1 1 140px; min-width: 0; }
+.staff-name { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.staff-role { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.staff-actions { display: flex; gap: 10px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+/* A thumb on a wet boat, not a mouse pointer: every small action keeps a
+   forty-pixel target even when its label is two words. */
+.chip-btn {
+  background: #12304c; border: 1px solid var(--line); color: #cfe6f2; border-radius: 999px;
+  padding: 10px 14px; font-size: 12.5px; font-weight: 600; font-family: inherit;
+  min-height: 40px;
+}
+.chip-btn.danger { background: #40201f; border-color: #5c2b28; color: #ffb3aa; }
+
+/* --- the paper forms, A4, black on white ------------------------------ */
+
+@media print {
+  .form-title { text-align: center; border-bottom: 2px solid #000; padding-bottom: 1mm; margin-bottom: 2mm; }
+  .ft-en { font-size: 13pt; font-weight: 800; letter-spacing: .3px; }
+  .ft-de { font-size: 10pt; font-weight: 700; }
+  .ft-sub { font-size: 7.5pt; margin-top: .6mm; }
+
+  .hdr { width: 100%; border-collapse: collapse; margin-bottom: 2mm; table-layout: fixed; }
+  .hdr td { border: 1px solid #000; padding: 1mm 1.5mm; vertical-align: top; }
+  .hdr span { display: block; font-size: 6.4pt; font-weight: 700; text-transform: uppercase; letter-spacing: .2px; }
+  .hdr i { display: block; font-size: 6pt; font-style: normal; color: #333; }
+  .hdr b { display: block; font-size: 9pt; font-weight: 600; min-height: 4mm; }
+
+  .grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .grid th, .grid td { border: 1px solid #000; padding: .5mm; font-size: 6.6pt; vertical-align: middle; }
+  /* A German compound in a narrow column must never be cut mid-word: the
+     column is sized for it and the break rules are off. */
+  .grid th { background: #e8eef3; font-weight: 700; line-height: 1.25; word-break: normal; overflow-wrap: normal; hyphens: manual; }
+  .grid .c { text-align: center; }
+  .form-note { font-size: 6.6pt; margin-top: 1.5mm; }
+  .ds-total { margin-inline-start: auto; margin-left: auto; font-size: 8pt; font-weight: 700; color: #0d2b47; }
+  /* The footer belongs to the sheet above it: never a page of its own. */
+  .form-foot { break-before: avoid; break-inside: avoid; }
+  .form-foot { margin-top: 1.1mm; font-size: 7pt; text-align: center; border-top: 1px solid #000; padding-top: 1mm; }
+
+  /* SW-DS-01 */
+  .ds-title { font-size: 12pt; margin-bottom: 1.5mm; }
+  .ds-meta { width: 100%; border-collapse: collapse; margin-bottom: 2mm; font-size: 7pt; }
+  .ds-meta td { border: 1px solid #000; padding: 1mm 1.5mm; }
+  .ds-meta-date { width: 46mm; font-size: 9pt; }
+  .ds-boat { margin-bottom: 0.8mm; }
+  .ds-boat-head {
+    border: 1px solid #000; background: #e8eef3; padding: 1mm 1.5mm; font-size: 8.5pt;
+    display: flex; align-items: center; gap: 2mm; flex-wrap: wrap; row-gap: .4mm;
+  }
+  /* The name takes the room it needs and the rest of the head keeps its place:
+     without this a wrapped name printed over the trip beside it. */
+  .ds-boat-head .bfit { flex: 1 1 auto; min-width: 0; max-width: none; overflow: visible; }
+  /* A 42-character boat name used to push the Trip label to the far edge and
+     drop the AM/PM boxes under the boat number, so that block sat differently
+     from every other boat on the sheet. The head keeps its one line: the name
+     is the only part that wraps, inside its own box, and every other part of
+     the header stays where it is. */
+  .ds-boat-head { flex-wrap: nowrap; }
+  .ds-boat-head .bfit { white-space: normal; overflow-wrap: anywhere; }
+  /* Everything else in the header keeps its own width. A flex item shrinks
+     before it wraps, and a shrunken span prints its words over its neighbour —
+     that is how «تابع» on a continuation block pushed «ص ☐ م ☐» on top of the
+     boat name. With the labels held at their own size the header wraps onto a
+     second line instead, which is what a paper can carry. */
+  .ds-boat-head > span { flex: 0 0 auto; }
+  .ds-boat-head > .bfit { flex: 1 1 auto; }
+  /* A boat name carries Arabic and English. One line only; the English bracket
+     is dropped by script when the line will not fit, never by shrinking type. */
+  /* A boat name is never cut. It stays on one line if it can, the type comes
+     down a little if it must, and if it still does not fit it wraps — «Makadi
+     Explorer II — Royal Marine Di» was a boat the sheet had clipped the end off. */
+  /* A name wraps rather than being cut or printed over the trip beside it. */
+  .bfit { white-space: normal; overflow-wrap: anywhere; max-width: 62mm; line-height: 1.1; }
+  .boarded { font-size: 6.6pt; }
+  .ben { font-weight: 400; }
+  .ds-num {
+    display: inline-block; width: 5mm; height: 5mm; line-height: 4.6mm; text-align: center;
+    border: 1px solid #000; font-weight: 700; background: #fff; font-size: 7.5pt;
+  }
+  .ds-k { font-size: 7pt; color: #222; }
+  /* The line that names the table under the boat: Divers or Snorkelers, with
+     that table's own count where the boat's pax count used to sit. */
+  .ds-kind {
+    border: 1px solid #000; border-top: 0; background: #f4f7f9; padding: .7mm 1.5mm;
+    font-size: 8pt; display: flex; align-items: baseline; gap: 2mm;
+  }
+  .ds-kind .ds-total { margin-inline-start: 0; margin-left: 0; font-size: 7.5pt; }
+  .ds-kind + .ds-table { margin-top: 0; }
+  .ds-table td.eq { font-size: 6.4pt; }
+  /* The seller's own note, cut to what the column holds: «مش معاه باسبور» fits,
+     a paragraph does not and would push the row onto a second line. */
+  .ds-table td.ds-note { font-size: 6.4pt; line-height: 1.15; overflow: hidden; }
+  .ds-slot { font-size: 9pt; direction: ltr; unicode-bidi: isolate; display: inline-flex; gap: 3mm; align-items: baseline; }
+  .ds-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  /* The day sheet is portrait again, so it has 281mm of height after the 8mm
+     margins: four boats of nine rows fit with the form number under them, and
+     the row keeps the room it had on paper. A cell's height is its line box, so
+     the height and the line-height are asked for together. */
+  .ds-table th, .ds-table td { border: 1px solid #000; padding: .45mm 1mm; font-size: 6.8pt; line-height: 1.15; height: 4mm; }
+  .ds-table th { background: #e8eef3; font-weight: 700; font-size: 6.4pt; }
+  .ds-table .c { text-align: center; }
+  .ds-table .num { text-align: left; direction: ltr; }
+
+  /* SW-BL-01 */
+  /* The heading band is budgeted for the narrowest page box the app offers
+     (28mm margins = 154mm of table): at 5.6pt "Geburtsdat." lost its full
+     stop and "Zimmer" its last letter there. */
+  .bl-grid th { font-size: 5pt; line-height: 1.12; padding: .5mm .5mm; }
+  .bl-grid th { overflow-wrap: normal; hyphens: auto; white-space: normal; }
+  /* The tag and the name share one flex line: the tag sits beside the name when
+     the column has room, and drops to its own line when it does not, with the
+     row growing to hold both. Nothing is ever drawn on top of a name, and the
+     name is never shrunk to make room for a tag. */
+  .bl-name { display: flex; align-items: center; gap: .8mm; flex-wrap: wrap; }
+  .bl-first { min-width: 0; }
+  .bl-tags { display: flex; align-items: center; gap: .6mm; flex: 0 0 auto; }
+  /* The flags column: the chips stack, so two of them still fit the row. */
+  .bl-flags { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1mm; line-height: 1.05; }
+  .bl-flags .u18 { font-size: 4.6pt; line-height: 1.15; padding: 0 .3mm; }
+  /* NO PASSPORT stays on one line, and the tags never sit on the name. */
+  .grid td .u18 { display: inline-block; white-space: nowrap; font-size: 5pt; line-height: 1.35; padding: 0 .4mm; }
+  .grid td .npb { white-space: nowrap; font-size: 5pt; letter-spacing: -.1px; }
+  .bl-grid td { height: 6mm; }
+  /* A boat bigger than one sheet runs on: same columns, same header, marked. */
+  .bl-sheet + .bl-sheet { break-before: page; page-break-before: always; }
+  /* Landscape: the extra width is spent on bigger type and wider columns, and
+     the height is budgeted so a full boat of twenty rows still fits one sheet.
+     The row is shorter than the portrait one because the type is wider, not
+     taller. */
+  /* A4 landscape inside the 8mm margin the sheet asks for: 281mm of table. The
+     row is 7.4mm tall and the type is 12.6px, so twenty guests fill the sheet
+     and the three site columns are wide enough to tick with a pen. */
+  /* 5.6mm a row, not 5.9: a full header (three sites, two guides, the camera
+     man) plus twenty rows and a tagged guest left the notes and the form number
+     with nowhere to go and they printed on a second page. Three tenths of a
+     millimetre a row is six millimetres over a full boat. */
+  .a4.page-bl .bl-grid td { height: 5.6mm; font-size: 12px; }
+  /* A hotel name is allowed two clean lines inside the row's height rather
+     than being squeezed to a smudge on one: the type is a touch smaller and
+     the leading is tight, which fits two lines in the same 5.6mm. */
+  .a4.page-bl .bl-grid td.bl-hotel { font-size: 11px; line-height: 1.05; }
+  .a4.page-bl .bl-grid th { font-size: 7.6pt; padding: .8mm .7mm; }
+  /* The mark on the boat list is the same mark as on every other sheet: 12mm,
+     so a guide holding two papers sees one company, not two sizes of it. The
+     four millimetres it costs come out of the header above the table — the gap
+     under the head, the title's own margins and the padding in the trip box —
+     so a full boat of twenty still prints on one landscape sheet. */
+  .a4.page-bl .doc-brand-head { margin-bottom: 0; }
+  .a4.page-bl .doc-brand-head .doc-logo { height: 45px; }
+  /* The two titles sit on one line in landscape: the sheet is wide, and the
+     height they give back is a row of guests. */
+  .a4.page-bl .form-title {
+    display: flex; align-items: baseline; justify-content: center; gap: 6mm;
+    margin-bottom: .6mm; padding-bottom: .2mm;
+  }
+  .a4.page-bl .form-title .ft-sub { margin: 0; }
+  .a4.page-bl .hdr td { padding: .1mm 1.4mm; }
+  .a4.page-bl .hdr b { min-height: 3.2mm; font-size: 9.4pt; }
+  .a4.page-bl .hdr span { font-size: 6.4pt; }
+  .a4.page-bl .hdr i { font-size: 5.8pt; }
+  .a4.page-bl .form-note { margin-top: 1.2mm; font-size: 6.4pt; }
+  .a4.page-bl .form-foot { font-size: 6.4pt; }
+  /* SW-DL-01 — the diving list. The boat list's frame and the boat list's
+     type, with the two things this paper needs and that one does not: a second
+     heading row over the three dive blocks, and three empty boxes per dive for
+     the guide's own pen. Twenty divers to a sheet, a full boat runs on to a
+     second one with the same head. */
+  .a4.page-dl .dl-hdr td { padding: .7mm 1.4mm; }
+  .a4.page-dl .dl-hdr b { min-height: 3.4mm; font-size: 9.4pt; }
+  .a4.page-dl .dl-hdr .dl-hdr-gap { height: 2.8mm; padding: 0; }
+  .a4.page-dl .dl-grid td { height: 4.9mm; font-size: 11.2px; padding: .35mm .8mm; }
+  .a4.page-dl .dl-grid th { font-size: 6.9pt; padding: .5mm .6mm; line-height: 1.1; }
+  .a4.page-dl .dl-grid th.dl-grp { font-size: 7.2pt; letter-spacing: .2px; }
+  /* The strip under the table: what the guide fills in at the end of the day,
+     and the head count that has to agree with the rows above it. */
+  .dl-strip, .dl-count {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 1.2mm 6mm;
+    margin-top: 1.6mm; font-size: 7.6pt;
+  }
+  .dl-count { margin-top: 1.1mm; }
+  .dl-count .dl-count-lead { font-weight: 700; }
+  /* A field on the paper: a rule with room above it for a pen. */
+  .dl-fill { display: inline-block; border-bottom: 1px solid #000; height: 3.2mm; vertical-align: baseline; }
+
+  /* SW-MD-01 — the blank medical declaration. Portrait, one page: the
+     questions are the wide column because the guest reads them, and the doctor's
+     half gets the bottom of the sheet. Nothing is prefilled; every line is
+     written by the guest, or by the doctor, in ink. */
+  .a4.page-md { font-size: 10pt; }
+  .a4.page-md .md-title { border-bottom: 2px solid #000; padding-bottom: 1.4mm; margin-bottom: 2mm; }
+  .a4.page-md .md-title .ft-en { font-size: 15pt; }
+  .a4.page-md .md-title .ft-sub { font-size: 8.6pt; margin-top: 1mm; }
+  .a4.page-md .md-hdr b { min-height: 4.6mm; }
+  .a4.page-md .md-grid th { font-size: 7.8pt; padding: 1mm .8mm; }
+  .a4.page-md .md-grid td { font-size: 8.2pt; padding: .75mm 1.6mm; }
+  .a4.page-md .md-grid td.md-n { font-weight: 700; font-size: 9pt; }
+  .a4.page-md .md-grid td.md-q { line-height: 1.25; }
+  .a4.page-md .md-grid td.md-tick { font-size: 11pt; }
+  .md-statement { font-size: 7.9pt; line-height: 1.22; margin: 1.5mm 0 0; }
+  .md-sign { width: 100%; border-collapse: collapse; margin-top: 4mm; table-layout: fixed; }
+  .md-sign tr { height: 9mm; }
+  .md-sign td { padding: 0 0 .8mm; vertical-align: bottom; }
+  .md-sign .md-lab { font-size: 8.4pt; font-weight: 700; letter-spacing: .3px; white-space: nowrap; }
+  .md-sign .md-line { border-bottom: 1px solid #000; }
+  .md-sign-doc { margin-top: 4mm; }
+  .md-rule { border-top: 2px solid #000; margin: 4.5mm 0 2.2mm; }
+  .md-phys { font-size: 9pt; font-weight: 700; letter-spacing: .3px; margin-bottom: 2mm; }
+  .md-boxes { display: flex; gap: 4mm; margin-top: 3mm; }
+  .md-boxes .md-box { border: 1px solid #000; height: 28mm; padding: 2mm 2.5mm; font-size: 8.6pt; }
+  .md-boxes .md-box:first-child { flex: 1 1 46%; }
+  .md-boxes .md-box:last-child { flex: 1 1 54%; }
+  .md-boxes .md-box span + span { margin-inline-start: 8mm; }
+  /* Every copy is its own sheet: ten copies are ten pages, not ten forms
+     squeezed onto one. */
+  .md-sheet + .md-sheet { break-before: page; page-break-before: always; }
+
+  /* SW-RL-01 — the release. Twelve numbered declarations, each with its own
+     initial box, and the signatures under them. The initials column is narrow
+     because a box a pen has to land in is narrow. */
+  .a4.page-rl .rl-grid th { font-size: 7.6pt; padding: 1mm .8mm; }
+  .a4.page-rl .rl-grid td { font-size: 8.6pt; padding: 1.2mm 1.6mm; }
+  .a4.page-rl .rl-grid td.rl-n { font-weight: 700; font-size: 9pt; }
+  .a4.page-rl .rl-grid td.rl-d { line-height: 1.28; }
+  .rl-init { display: inline-block; width: 12mm; border-bottom: 1px solid #000; height: 3.2mm; }
+  .rl-line { font-size: 8.4pt; margin: 3mm 0 0; }
+  .a4.page-rl .md-sign { margin-top: 4mm; }
+  .a4.page-rl .md-sign tr { height: 8mm; }
+
+  /* SW-DR-01 — the guest check-in. Two guests to a portrait sheet with a cut
+     line between them, so a family of four is two sheets rather than four: the
+     desk fills the boxes by hand, and the boxes are the size a hand needs. */
+  .a4.page-dr .dr-guest-head { display: flex; align-items: baseline; gap: 4mm; margin: 2mm 0 1.2mm; font-size: 9pt; }
+  .a4.page-dr .dr-guest-head b { font-size: 9.4pt; letter-spacing: .3px; }
+  .a4.page-dr .dr-grid td { height: 21mm; vertical-align: top; padding: 1.4mm 1.6mm; }
+  .a4.page-dr .dr-grid td span { display: block; font-size: 7.4pt; font-weight: 700; letter-spacing: .3px; }
+  .a4.page-dr .dr-sign { margin-top: 2mm; }
+  .a4.page-dr .dr-sign tr { height: 7mm; }
+  .a4.page-dr .dr-office { border: 1px solid #000; margin-top: 2mm; padding: 1.6mm 2mm; font-size: 8pt; display: flex; gap: 7mm; align-items: baseline; }
+  .a4.page-dr .dr-office b { font-size: 7.4pt; letter-spacing: .4px; }
+  .a4.page-dr .dr-cut { display: flex; align-items: center; gap: 3mm; margin: 4mm 0 2mm; font-size: 7pt; letter-spacing: 1px; }
+  .a4.page-dr .dr-cut i { flex: 1 1 auto; border-top: 1px dashed #000; }
+  .a4.page-dr .dr-checked { display: flex; gap: 8mm; align-items: baseline; margin-top: 3mm; font-size: 8pt; }
+  .a4.page-dr .dr-checked span:first-child { font-weight: 700; letter-spacing: .4px; }
+
+  /* SW-NX-01 — the nitrox log. Landscape like the boat list, twenty fills to a
+     sheet, and the two readings side by side so a disagreement is visible on
+     the paper instead of remembered. */
+  .a4.page-nx .nx-rule { margin: 1mm 0 1.6mm; font-size: 6.6pt; }
+  .a4.page-nx .nx-grid th { font-size: 7pt; padding: .6mm .5mm; }
+  .a4.page-nx .nx-grid td { height: 5.2mm; font-size: 11px; }
+
+  /* SW-DT-01 — the dive ticket. Two copies of the same ticket on one portrait
+     sheet: the guest's above the cut, the office's below. It is the only paper
+     the guest keeps, so it says who he is, what he booked, what he dives with
+     and what he still owes, and nothing else. */
+  .a4.page-dt .dt-sheet { color: #12222e; }
+  .a4.page-dt .dt-copy { border: 1.4pt solid #12222e; border-radius: 2.2mm; padding: 1.8mm 2.6mm 1.2mm; }
+  .a4.page-dt .dt-head { display: flex; align-items: flex-start; gap: 3mm; border-bottom: 1pt dashed #12222e; padding-bottom: 1.6mm; }
+  .a4.page-dt .dt-logo { width: 21mm; height: 12mm; border: .8pt dashed #9fb0bd; border-radius: 1.5mm; display: flex; align-items: center; justify-content: center; }
+  .a4.page-dt .dt-logo img { max-width: 19mm; max-height: 10mm; object-fit: contain; }
+  .a4.page-dt .dt-logo span { font-size: 6.5pt; color: #9fb0bd; letter-spacing: .5px; }
+  .a4.page-dt .dt-id { flex: 1 1 auto; min-width: 0; }
+  .a4.page-dt .dt-centre { font-size: 13.5pt; font-weight: 800; line-height: 1.05; }
+  .a4.page-dt .dt-contact { font-size: 7.2pt; color: #445; margin-top: .4mm; }
+  .a4.page-dt .dt-kind { text-align: right; flex: 0 0 auto; }
+  .a4.page-dt .dt-kind b { display: block; font-size: 9.5pt; letter-spacing: .6px; }
+  .a4.page-dt .dt-kind span { display: block; font-size: 6.6pt; letter-spacing: .5px; color: #55636e; }
+  .a4.page-dt .dt-fields { display: grid; grid-template-columns: 1fr 1fr; gap: .7mm 6mm; padding: 1.1mm 0 1mm; }
+  .a4.page-dt .dt-cell span { display: block; font-size: 6.4pt; color: #55636e; }
+  .a4.page-dt .dt-cell b { display: block; font-size: 8.8pt; font-weight: 700; }
+  .a4.page-dt .dt-dive { background: #eef3f7; border-radius: 1.6mm; padding: 1.2mm 2.4mm; display: grid; grid-template-columns: 1fr 1fr; gap: .6mm 6mm; }
+  .a4.page-dt .dt-dive .dt-cell span { color: #445; }
+  .a4.page-dt .dt-dive .dt-cell b { font-size: 8.4pt; }
+  .a4.page-dt .dt-dive .dt-wide { grid-column: 1 / -1; }
+  .a4.page-dt .dt-money { display: flex; align-items: stretch; gap: 4mm; margin-top: 1.6mm; }
+  .a4.page-dt .dt-qr { flex: 0 0 auto; width: 21mm; border: .8pt dashed #9fb0bd; border-radius: 1.5mm; display: flex; align-items: center; justify-content: center; }
+  .a4.page-dt .dt-qr svg { width: 16mm; height: 16mm; }
+  .a4.page-dt .dt-figs { flex: 1 1 auto; min-width: 0; }
+  .a4.page-dt .dt-line { display: flex; justify-content: space-between; align-items: baseline; font-size: 8.8pt; padding: .2mm 0; }
+  .a4.page-dt .dt-line b { font-size: 9.6pt; font-weight: 700; }
+  .a4.page-dt .dt-balance { border-top: 1pt solid #12222e; margin-top: .8mm; padding-top: 1mm; }
+  .a4.page-dt .dt-balance b { font-size: 12.5pt; font-weight: 800; }
+  .a4.page-dt .dt-serial { font-size: 9.4pt; font-weight: 700; margin-top: .6mm; }
+  .a4.page-dt .dt-note { font-size: 6pt; color: #445; margin-top: .8mm; }
+  .a4.page-dt .dt-foot { font-size: 6pt; text-align: right; color: #55636e; margin-top: .6mm; }
+  .a4.page-dt .dt-cut { display: flex; align-items: center; gap: 3mm; margin: 2mm 0; font-size: 6.6pt; letter-spacing: .6px; color: #55636e; }
+  .a4.page-dt .dt-cut i { flex: 1 1 auto; border-top: 1pt dashed #9fb0bd; }
+
+  /* A cell never spills into the one beside it, and a word is never cut in
+     half to make it fit: the text wraps between words, and a single long word
+     shrinks its own cell's type instead (fitCells in print.js). */
+  .grid th, .grid td { overflow: hidden; word-break: normal; overflow-wrap: normal; hyphens: auto; }
+  .grid td.ltr, .grid th { white-space: normal; }
+
+  /* ticket sheet */
+  .print-ticket-badge { font-size: 12pt; font-weight: 800; }
+  .print-ticket-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 8mm; margin: 4mm 0; }
+  .print-ticket-grid span { display: block; font-size: 7.5pt; color: #555; }
+  .print-ticket-grid b { font-size: 11pt; }
+  .print-ticket-price { font-size: 14pt; font-weight: 800; }
+  .print-ticket-serial { font-size: 10pt; margin-top: 2mm; }
+  /* The product line on the ticket only. The centre's own sheets never carry it. */
+  .print-ticket-foot { margin-top: 1.2mm; font-size: 6.4pt; color: #7a8b99; letter-spacing: .3px; }
+  /* The guest is holding this at sea: who to call is on the paper, under the
+     name, before anything else on the ticket. */
+  .print-ticket-contact { font-size: 8pt; color: #24384a; margin: -.6mm 0 1.6mm; font-weight: 600; }
+}
+
+/* The three paper forms are English/German documents: they print left to right
+   even though the app itself is Arabic. Arabic guest names inside a cell still
+   render right to left, as they should. */
+@media print {
+  .a4.page-ds, .a4.page-bl { direction: ltr; text-align: left; }
+  .a4.page-ds table, .a4.page-bl table { max-width: 100%; }
+}
+
+/* under-18 marker on the printed forms */
+@media print {
+  .u18 { font-weight: 800; border: 1px solid #000; padding: 0 .6mm; font-size: 5.6pt; }
+}
+
+@media print {
+  .ds-page { page-break-after: always; }
+  .ds-page:last-child { page-break-after: auto; }
+  .ds-page-no { font-size: 8pt; color: #333; }
+  .print-logo { width: 55mm; height: auto; display: block; margin-bottom: 2mm; }
+}
+
+.boat-en { font-size: 11px; opacity: .7; line-height: 1.2; }
+
+.serial-line { font-family: ui-monospace, monospace; font-size: 11.5px; opacity: .75; letter-spacing: .02em; }
+
+/* Paired Arabic/Latin names (boat, hotel) come from boatPair/hotelPair as two
+   lines: the Arabic name, then the Latin name on its own line. */
+.tvalue, .kv-row b, table.mini td, .row-sub, .doc-table td, .a4 .tvalue, .line { white-space: pre-line; }
+
+/* Every value cell isolates its own direction. A time, a serial, a price or a
+   phone number is laid out left-to-right even inside an Arabic row, so nothing
+   can turn "08:30 AM" into "AM 08:30"; an Arabic name stays Arabic. */
+.tvalue, .kv-row b, td, .line { unicode-bidi: isolate; }
+
+/* Printed value cells: every value keeps its own direction, so a date and a slot
+   read in the order they are written and "AM" cannot jump to the front. The
+   Latin name of a boat or hotel is its own line, never a bracket. */
+@media print {
+  /* A value on the sheet keeps its own direction. The forced ltr was also being
+     applied to every <b>, and on his phone that broke an Arabic seller name
+     into detached letters on the guest's ticket. plaintext takes the direction
+     from the first strong character instead: a serial, a time and a price stay
+     left to right, and an Arabic name stays one joined word. */
+  .a4 b, .a4 .line { direction: ltr; unicode-bidi: plaintext; }
+  .doc-table td, #print-area td { direction: ltr; unicode-bidi: isolate; }
+  .a4 .ben { display: block; direction: ltr; unicode-bidi: isolate; }
+}
+
+/* A list row reads Arabic, then the Latin name whole on its own line. */
+.staff-en { display: block; direction: ltr; unicode-bidi: isolate; font-size: 12px; color: var(--muted); }
+
+/* A time control lays its own text out left-to-right, so it reads "08:30 AM"
+   and not "AM8:30", whatever the Arabic line around it does. */
+input[type="time"] { direction: ltr; text-align: right; }
+/* The day label: the answer to "which day am I looking at", not a button. */
+.day-label {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 14px; border-radius: 14px; background: var(--card);
+  border: 1px solid var(--line-soft); color: var(--text);
+  font-size: 13.5px; font-weight: 600; white-space: nowrap;
+}
+/* Nothing sits under the bar: every screen keeps the nav height plus its gap at
+   the bottom, even when the content is shorter than the viewport. */
+.screen { padding-bottom: max(calc(var(--nav-h) + 96px), calc(var(--nav-clear, 0px) + 40px)); }
+.empty { padding: 18px 4px calc(var(--nav-h) + 24px); }
+/* Inside a card the screen already keeps clear of the nav, so the empty line
+   does not need the nav padding again: it just made a big hollow box. */
+.card .empty, .trip-card .empty { padding: 20px 6px; }
+/* The native date picker is white by default and glared off a dark card. */
+input[type="date"] { color-scheme: dark; }
+
+/* The assistant-manager hub's date field sits in a card rather than in a .form,
+   so it carries the same box as the app's other fields and reads dd/mm/yyyy
+   like the heading above it: one date, one order, never two. */
+.hub-date { display: block; margin-top: 12px; }
+.hub-date .lbl-row { display: block; font-size: 12.5px; color: var(--muted-2); margin-bottom: 6px; }
+.hub-date .date-shell { position: relative; display: block; }
+.hub-date input[type="date"] {
+  width: 100%; box-sizing: border-box; margin: 0; padding: 12px;
+  border-radius: 13px; border: 1px solid var(--line);
+  background: var(--field); font-size: 15px; color: transparent;
+}
+.hub-date .date-echo {
+  position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%);
+  pointer-events: none; direction: ltr; font-variant-numeric: tabular-nums;
+  color: var(--text); font-size: 15px;
+}
+/* The centre's own outstanding money, when it is not the day's: its own line,
+   so the day's figure is never read as what the whole centre still has to collect. */
+.hint.centre-owed { margin-top: 2px; }
+
+/* A currency left out of the euro total is said out loud, not hidden. */
+.hint.missing-rate {
+  color: #f0b34a;
+  border-inline-start: 3px solid #f0b34a;
+  padding-inline-start: 8px;
+  margin-top: 6px;
+}
+
+/* The strip across the top of every screen: the day, the weather, the clock.
+   It sits above the app in its own layer, so no screen can push it and it
+   cannot push the topbar or the nav out of place. */
+.topstrip {
+  position: fixed; top: 0; inset-inline: 0; height: 28px; z-index: 45;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0 12px; font-size: 12px; line-height: 1; white-space: nowrap;
+  background: #04101d; color: #cfe4f2;
+  border-bottom: 1px solid rgba(255, 255, 255, .07);
+  /* Fixed order in both languages: weather right, clock middle, date left. The
+     strip does not follow the document's direction. */
+  direction: rtl;
+}
+.topstrip > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* A phone that has stopped sending says so here, on every screen, and a tap
+   tries again. Nothing is drawn while sync is working. */
+.topstrip .ts-sync {
+  display: inline-flex; align-items: center; gap: 4px; flex: none;
+  font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: #3a1b1b; color: #ff9a90; cursor: pointer;
+}
+.topstrip .ts-sync::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+/* A chip that is not being shown must not be drawn at all. display:inline-flex
+   above beats the browser's own [hidden] rule, so an empty pill with its dot
+   stayed on the strip for good — which is the red dot he kept seeing. */
+.topstrip .ts-sync[hidden] { display: none !important; }
+/* The waiting state is a dot and nothing else: no pill, no word. */
+.topstrip .ts-sync[data-dot='1'] {
+  width: 9px; height: 9px; padding: 0; border-radius: 50%;
+  background: #ff5a4d; box-shadow: 0 0 0 3px rgba(255, 90, 77, .18);
+}
+.topstrip .ts-sync[data-dot='1']::before { display: none; }
+.topstrip .ts-sync[data-state='quiet'] { background: #26303a; color: var(--muted); }
+.topstrip .ts-date { font-weight: 600; }
+.topstrip .ts-clock { font-variant-numeric: tabular-nums; letter-spacing: .3px; }
+.topstrip .ts-wx { opacity: .92; font-variant-numeric: tabular-nums; }
+body { padding-top: 28px; }
+.topbar { top: 28px; }
+
+
+/* The company head on every printed sheet: logo, name, centre. */
+.doc-brand-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.doc-brand-head .doc-logo { height: 34px; width: auto; max-width: 120px; object-fit: contain; }
+.doc-brand-head .doc-brand-name { font-size: 15pt; font-weight: 800; letter-spacing: .4px; color: #0d2b47; line-height: 1.05; }
+.doc-brand-head .doc-brand-centre { font-size: 9pt; color: #445; }
+/* A paper whose centre has not filled its details in yet: an empty frame where
+   the logo goes and a rule where the name goes. The sheet then says it is
+   waiting for them instead of carrying a name that is not the centre's. */
+.doc-brand-head .doc-logo-empty { display: inline-flex; align-items: center; justify-content: center; border: 1px dashed #9aa7b1; border-radius: 2px; background: #fff; box-sizing: border-box; }
+.doc-brand-head .doc-logo-empty i { font-style: normal; font-size: 6pt; letter-spacing: .1em; color: #9aa7b1; }
+/* The space stays blank and the label says what belongs in it: a paper that has
+   not been given its centre's name yet shows where the name goes, and nothing
+   that could be mistaken for a name. */
+.doc-brand-head .doc-name-empty { display: block; width: 52mm; border-bottom: 1px solid #9aa7b1; padding-bottom: .8mm; }
+.doc-brand-head .doc-name-empty i { display: block; font-style: normal; font-size: 6pt; letter-spacing: .1em; color: #9aa7b1; }
+.dt-centre .doc-name-empty { display: inline-block; width: 40mm; border-bottom: 1px solid #9aa7b1; padding-bottom: .8mm; vertical-align: middle; }
+.dt-centre .doc-name-empty i { display: block; font-style: normal; font-size: 6.2pt; letter-spacing: .1em; color: #9aa7b1; }
+/* The ticket card on the screen, before the centre has a name. */
+.ticket-centre .centre-empty { color: var(--muted-2); font-weight: 500; }
+/* The centre's name in the top bar before the centre has written one: a label,
+   not the app's name standing in for it. */
+.brand-name .brand-name-empty { color: var(--muted-2); font-weight: 600; }
+.doc-brand-head .doc-brand-phone { font-size: 8.5pt; color: #55636e; margin-top: .6mm; unicode-bidi: isolate; }
+/* The head the papers in the papers list wear: the centre's mark, its name and
+   the details from settings on a line under it. A detail he left empty is not
+   here at all, so the line is as long as what he actually filled in. */
+.doc-brand-head.paper-brand { gap: 4mm; align-items: center; }
+.doc-brand-head.paper-brand .doc-brand-text { display: flex; flex-direction: column; gap: .4mm; }
+.doc-brand-head.paper-brand .doc-brand-centre { font-size: 10pt; font-weight: 700; color: #12222e; }
+.doc-brand-head.paper-brand .doc-brand-meta { font-size: 7.4pt; color: #333; line-height: 1.3; }
+.doc-brand-head.paper-brand .doc-brand-meta .psep { font-style: normal; padding: 0 1.6mm; }
+
+/* The top bar's right-hand side: the bell, then the back or action button. */
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.round-btn.bell { position: relative; }
+/* The back arrow points the way the language reads: right in Arabic, left in
+   English. One glyph, mirrored — a right-pointing arrow in an English header
+   reads as "forward" and gets tapped expecting the next screen. */
+html[dir="ltr"] .round-btn[data-back] svg { transform: scaleX(-1); }
+.bell-badge {
+  position: absolute; top: -3px; inset-inline-end: -3px; min-width: 17px; height: 17px;
+  padding: 0 4px; border-radius: 999px; background: #e2493c; color: #fff;
+  font-size: 12px; font-weight: 700; line-height: 17px; text-align: center;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+/* What happened while he was not looking. One row per event, the newest first,
+   and every row is the ticket it is about. */
+.notif-list { padding: 4px 0; }
+.notif-row {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+  border-bottom: 1px solid var(--line-soft); text-decoration: none; color: inherit;
+}
+.notif-row:last-child { border-bottom: 0; }
+.notif-dot { width: 8px; height: 8px; border-radius: 999px; flex: 0 0 auto; background: var(--muted-2); }
+.notif-dot.new { background: var(--cyan); }
+.notif-dot.cancel { background: #e2493c; }
+.notif-dot.price { background: var(--amber); }
+.notif-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.notif-title { font-size: 14px; font-weight: 700; }
+/* A line that ends in «…» loses whatever came last, and what comes last is the
+   money. Two lines are allowed instead: the seller and the amount both survive,
+   and a long reason still cannot push the row past a comfortable height. */
+.notif-sub {
+  font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.notif-when { font-size: 12px; color: var(--muted-2); font-variant-numeric: tabular-nums; }
+/* The last line of every screen: the name of the screen he is standing on. */
+.screen-name {
+  margin-top: 18px;
+  text-align: center; font-size: 11.5px; letter-spacing: .04em; color: var(--muted-2);
+}
+/* The login screen: the real wordmark, a compact language switch, nothing else. */
+.login-head { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 8px; }
+.login-logo { height: 64px; width: auto; max-width: 220px; object-fit: contain; }
+.lang-pill {
+  display: inline-flex; gap: 4px; padding: 3px; border-radius: 999px;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1);
+}
+.lang-pill button {
+  border: none; background: transparent; color: var(--muted); font: inherit; font-size: 12.5px;
+  padding: 5px 12px; border-radius: 999px; cursor: pointer;
+}
+.lang-pill button.on { background: #e9b94a; color: #10233b; font-weight: 700; }
+
+/* A date field that reads dd/mm/yyyy: the browser's date input keeps the value
+   and the picker, a plain echo over it shows the day first. */
+.date-shell { position: relative; display: block; }
+/* The shell carries the app's field look itself, so a date field is the same
+   control on every screen — a card that is not inside .form used to fall back
+   to the browser's own white box with its little calendar in the corner. */
+.date-shell input[type="date"] {
+  width: 100%; margin-top: 6px; padding: 13px 14px; font-size: 16px;
+  border: 1px solid var(--line); border-radius: 13px; background: var(--field);
+  color: transparent; font-family: inherit;
+}
+.date-shell input[type="date"]:focus { outline: none; border-color: var(--cyan); }
+.date-shell input[type="date"]::-webkit-calendar-picker-indicator { opacity: .5; cursor: pointer; }
+.date-shell input[type="date"]::-webkit-datetime-edit { color: transparent; }
+.date-shell .date-echo {
+  position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%);
+  pointer-events: none; direction: ltr; font-variant-numeric: tabular-nums;
+}
+.date-shell .date-echo.empty { opacity: .5; }
+
+/* The report table: a long hotel name wraps between words under the trip, never
+   inside a word. */
+.mini.report-table td .cell-main { display: block; }
+.mini.report-table td .cell-sub { display: block; font-size: 11px; opacity: .7; margin-top: 2px; }
+.mini.report-table td { word-break: normal; overflow-wrap: normal; hyphens: none; }
+.mini.report-table td.nowrap { white-space: nowrap; }
+
+/* The ticket's three amounts, one under the other so they can be compared at a
+   glance, with the balance the strongest of the three. */
+.ticket-price .tp-row { display: flex; align-items: baseline; justify-content: flex-end; gap: 8px; }
+.ticket-price .tp-row b { font-size: 17px; font-weight: 700; color: #eaf4fb; line-height: 1.5; }
+.ticket-price .tp-row.due { margin-top: 4px; }
+.ticket-price .tp-row.due b { font-size: 26px; font-weight: 800; color: var(--amber); }
+.print-ticket-money { display: flex; flex-direction: column; gap: 2px; }
+.print-ticket-money .ptm-row { display: flex; justify-content: space-between; gap: 10px; font-size: 11pt; }
+.print-ticket-money .ptm-row b { font-weight: 700; }
+.print-ticket-money .ptm-row.due { margin-top: 4px; font-size: 14pt; }
+.print-ticket-money .ptm-row.due b { font-weight: 800; }
+
+/* The revenue card's currency line: small, under the row, only when there is
+   more than one currency in the day. */
+.hint.eur-breakdown { margin-top: -6px; margin-bottom: 12px; text-align: center; }
+
+/* An empty day under an open dropdown needs room to be read. */
+#list-body .empty { padding-top: 26px; }
+.f-date-shell { min-width: 132px; }
+
+/* The one sync line that earns its space: it is only there when sync is broken. */
+.sync-row.bad { color: #ff7b72; }
+.sync-row.bad .link { color: #ff7b72; text-decoration: underline; }
+
+/* His own job on the home screen, before everything else. */
+.quick-row.job-row .quick.job { font-weight: 700; }
+
+/* One bar when a new version has landed. It is a block at the top of the page,
+   in the flow, so the page makes room for it and no button is ever under it.
+   It is written before the app in the page, above the strip and every screen,
+   and it stays until it is tapped. */
+.sw-bar {
+  display: block; width: 100%; margin: 0; border: 0;
+  background: #e9b94a; color: #10233b; font: inherit; font-weight: 700; font-size: 13.5px;
+  padding: 11px 14px; text-align: center; cursor: pointer;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .25);
+}
+
+/* The revenue card is an ordinary stat card, standing in the row with trips and
+   guests. Its main figure is the euro total at the same size its neighbours use;
+   any other currency paid today steps the main figure down and sits under it,
+   smaller, one per line. Nothing is allowed to spill out of the card. */
+.stat.rev.money b.rev-figs { display: block; }
+.stat.rev.money b.rev-figs .rev-fig { display: block; white-space: nowrap; font-size: inherit; color: inherit; }
+.stat.rev.money b.rev-figs .rev-fig.stepped { font-size: 19px; }
+.stat.rev.money b.rev-figs .rev-fig.sub { font-size: 13px; color: var(--muted); margin-top: 1px; }
+.stat.rev.money[role="button"] { cursor: pointer; }
+.stat .tap-hint { font-size: 10.5px; color: var(--muted-2); margin-top: 2px; }
+/* Three boxes on one row: guests, bookings, collected. The collected figure is
+   money, so it steps down to fit its third of the row and keeps a second
+   currency on a second, smaller line rather than wrapping mid-number. */
+.stat.rev.money.inrow { padding: 14px 6px; }
+.stat.rev.money.inrow b.rev-figs .rev-fig { font-size: 20px; line-height: 1.2; }
+.stat.rev.money.inrow b.rev-figs .rev-fig.sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.stat.rev.money.inrow > span { font-size: 10.5px; line-height: 1.25; }
+
+/* Money in a table cell: one currency per line, aligned with the column, and
+   never clipped. The table gives up its fixed layout for these two, so the
+   Amount column takes the width its widest figure needs and the other columns
+   shrink; if even that will not fit, the table scrolls inside its own box. */
+.mini.money-table { table-layout: auto; }
+.mini.money-table th:first-child, .mini.money-table td:first-child { width: 32%; }
+.mini td.money-cell { white-space: nowrap; text-align: end; }
+.mini td.money-cell .money-line { display: block; }
+
+/* The trip and the boat on the manager's table: one under the other, so a long
+   pair wraps between the names instead of inside one of them. */
+.mini td .cell-trip { display: block; font-weight: 600; }
+.mini td .cell-boat { display: block; color: var(--muted-2); }
+/* The names get the room to be read: the three number columns need far less
+   than the first one, and a name is never broken inside a word. */
+.mini th:first-child, .mini td:first-child { width: 32%; }
+/* A column header is one line: it is a label, not a name, so it may sit a
+   little smaller rather than break inside a word. */
+.mini th { white-space: nowrap; font-size: 12px; }
+.mini td .cell-trip, .mini td .cell-boat, .mini th { overflow-wrap: normal; word-break: keep-all; }
+
+/* A cancelled booking is struck out wherever its money would otherwise read as
+   taken. */
+.row-amount.cancelled { text-decoration: line-through; opacity: .55; }
+.mini tr.cancelled-row td { opacity: .6; text-decoration: line-through; }
+
+/* The two answers to a cancellation request, on the row itself. */
+.row-cancel { display: inline-flex; gap: 6px; align-items: center; }
+.row-cancel .chip-btn { pointer-events: auto; }
+
+/* The sync line gets its own room above the nav, never under it. */
+.sync-row { margin: 18px 4px 14px; padding-bottom: 4px; }
+.sync-row.quiet { color: var(--muted-2); }
+.sync-row.quiet .link { color: var(--muted-2); text-decoration: underline; }
+
+/* The nationality picker: a field that opens a searchable list of countries,
+   never a box a seller types a code into. */
+.country-ctl { display: block; align-self: start; min-width: 0; width: 100%; }
+/* The field is exactly as tall as the name and date fields beside it: the
+   picker button is not allowed to stretch to the grid row. */
+/* Exactly the height of the name and date fields beside it, whatever the grid
+   row does: this is the field he looks at on the screen he uses most. */
+.country-btn { text-align: start; align-self: start; }
+.country-cell { display: block; }
+/* The search stays at the top of the sheet while the list scrolls under it. */
+.c-search-wrap { position: sticky; top: 0; z-index: 2; background: var(--card); padding: 2px 0 8px; }
+.c-list { max-height: 52vh; overflow-y: auto; margin: 0 0 10px; display: flex; flex-direction: column; gap: 5px; }
+.c-empty { padding: 18px 4px; color: var(--muted); text-align: center; font-size: 14px; }
+.c-row {
+  display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: center;
+  text-align: start; background: var(--field); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 12px; color: var(--text); font: inherit; font-size: 14px;
+}
+.c-row b { font-variant-numeric: tabular-nums; letter-spacing: .6px; color: var(--cyan); }
+.c-row em { font-style: normal; color: var(--muted); }
+.c-row.on { border-color: var(--cyan); }
+/* The guest counter: − number +, nothing to type. */
+.counter { display: inline-flex; align-items: center; gap: 14px; padding: 4px 0; }
+.cnt-btn {
+  width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--field); color: var(--text); font-size: 22px; font-weight: 700; line-height: 1;
+}
+.cnt-btn:disabled { opacity: .35; }
+.counter b { min-width: 30px; text-align: center; font-size: 20px; font-variant-numeric: tabular-nums; }
+/* A guest's own note on the card: plain text, wraps, never breaks the card. */
+.bg-note {
+  margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .08); color: var(--text); font-size: 12.5px;
+  line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.form textarea { min-height: 56px; resize: vertical; line-height: 1.4; }
+/* An infant's block is marked, so a seller never mistakes it for a guest. */
+.infant-row { border-inline-start: 3px solid var(--cyan); padding-inline-start: 10px; }
+
+/* The log: one line per change, the time on the outside, the sentence inside. */
+.log-day { padding: 12px 14px 6px; }
+.log-date { font-weight: 700; font-size: 13px; opacity: .75; margin-bottom: 8px; }
+.log-row { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; border-top: 1px solid rgba(255,255,255,.06); }
+.log-row:first-of-type { border-top: 0; }
+.log-time { font-variant-numeric: tabular-nums; font-size: 12px; opacity: .6; min-width: 42px; }
+.log-body { flex: 1; font-size: 14px; line-height: 1.45; }
+.log-body b { font-weight: 700; }
+
+/* The month at a glance: one bar a day, as tall as the day was busy. */
+.chart-card { padding: 14px 14px 10px; }
+.chart { display: flex; align-items: flex-end; gap: 3px; height: 96px; }
+.chart i { flex: 1; min-height: 2px; background: linear-gradient(180deg, #ffd166, #e0a52e); border-radius: 3px 3px 1px 1px; }
+.chart-axis { display: flex; justify-content: space-between; font-size: 11px; opacity: .55; margin-top: 6px; }
+
+/* Two ordered lists: the number on the outside, the name, then the figure. */
+.rank-card { padding: 6px 14px; }
+.rank-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.06); }
+.rank-row:first-child { border-top: 0; }
+.rank-n { width: 22px; text-align: center; font-weight: 700; font-size: 13px; opacity: .5; font-variant-numeric: tabular-nums; }
+.rank-main { flex: 1; min-width: 0; }
+.rank-main b { display: block; font-size: 15px; line-height: 1.3; }
+.rank-sub { display: block; font-size: 12px; opacity: .6; margin-top: 2px; }
+.rank-fig { text-align: center; min-width: 56px; }
+.rank-fig b { display: block; font-size: 18px; color: #ffd166; font-variant-numeric: tabular-nums; }
+.rank-fig span { display: block; font-size: 11px; opacity: .6; }
+
+/* The three states of a booking, as a stripe and a word. */
+.row.st-paid { box-shadow: inset 4px 0 0 0 #35c28a; }
+.row.st-due { box-shadow: inset 4px 0 0 0 #ffc247; }
+.row.st-cancelled { box-shadow: inset 4px 0 0 0 #7a8798; opacity: .62; }
+.chip.st-chip.ok { background: rgba(53,194,138,.18); color: #7de3b8; border-color: rgba(53,194,138,.45); }
+.chip.st-chip.warn { background: rgba(255,194,71,.18); color: #ffd48a; border-color: rgba(255,194,71,.45); }
+.chip.st-chip.off { background: rgba(122,135,152,.22); color: #b9c3cf; border-color: rgba(122,135,152,.5); }
+.bg-tag.pax-child { background: rgba(255,194,71,.18); color: #ffd48a; }
+.bg-tag.pax-adult { background: rgba(53,194,138,.16); color: #7de3b8; }
+.pax-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.pax-btn.child { background: rgba(255,194,71,.2); border-color: rgba(255,194,71,.5); color: #ffd48a; }
+
+/* The manifest's grid: fixed layout so the column widths are the ones stated,
+   identical on every page, and never re-decided by the longest hotel name. */
+#print-area .bl-grid { table-layout: fixed; width: 100%; border-collapse: collapse; }
+#print-area .bl-grid th, #print-area .bl-grid td { overflow-wrap: anywhere; }
+
+/* --- the sign-in screen, as he drew it -------------------------------
+   The mark, the wordmark, one line under it, the language pair, then the
+   people on this phone as cards. The PIN step keeps the same head, so the
+   page does not jump when a person is chosen. */
+.brand-word {
+  font-size: 27px; font-weight: 800; letter-spacing: 3.5px; font-style: italic;
+  color: #fff; text-transform: uppercase; line-height: 1; margin-top: -2px;
+}
+.brand-sub { font-size: 13px; color: var(--muted); margin-top: -6px; }
+.login-logo { height: 82px; filter: drop-shadow(0 0 18px rgba(90, 200, 255, .45)); }
+
+.accounts { gap: 12px; }
+.account {
+  background: linear-gradient(180deg, #102c47, #0c2439);
+  border: 1px solid var(--line);
+  border-radius: 18px; padding: 14px 16px; gap: 14px;
+}
+.account:active { background: var(--card-2); }
+.account .avatar {
+  width: 48px; height: 48px; font-size: 20px;
+  background: var(--av, var(--cyan));
+  color: #06202c;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .06);
+}
+.acc-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.acc-main b { font-size: 17px; font-weight: 700; color: var(--text); }
+.acc-main .role { font-size: 12.5px; color: var(--muted); }
+.account .chev { margin-inline-start: auto; color: var(--muted-2); font-size: 22px; line-height: 1; }
+/* The chevron points the way the app reads: left in Arabic, right in English.
+   It was a ‹ punctuation glyph, which the phone drew pointing the wrong way in
+   an Arabic line, so it is drawn here instead of typed: two borders on a
+   rotated square, and the rotation follows the document direction. */
+.account .chev::before {
+  content: '';
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+html[dir='rtl'] .account .chev::before { transform: rotate(-135deg); }
+
+/* The PIN step */
+.pin-person { position: relative; text-align: center; margin: 4px 0 10px; width: 100%; }
+.pin-person b { display: block; font-size: 18px; font-weight: 700; }
+.pin-person span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.pin-back {
+  position: absolute; inset-inline-start: 0; top: 2px;
+  background: transparent; border: none; color: var(--muted); font-size: 26px; line-height: 1;
+  padding: 0 8px; cursor: pointer; font-family: inherit;
+}
+.pin-dots { display: flex; justify-content: center; gap: 16px; margin: 10px 0 18px; height: auto; }
+.pin-dots i {
+  width: 15px; height: 15px; border-radius: 50%;
+  border: 2px solid var(--cyan); background: transparent; display: block;
+  transition: background .12s ease;
+}
+.pin-dots i.on { background: var(--cyan); }
+.keypad { gap: 12px; margin-top: 0; width: 100%; max-width: 430px; margin-inline: auto; }
+.keypad button {
+  height: 56px; padding: 0; font-size: 23px; font-weight: 600;
+  border-radius: 16px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, #14293f, #0e2237);
+}
+.keypad .kp-blank { background: transparent; border-color: transparent; box-shadow: none; }
+.pin-go { max-width: 430px; margin: 12px auto 0; }
+
+/* A full-screen sheet: head, search, a list that takes the rest of the height. */
+.sheet-full { height: 100%; max-height: 100%; border-radius: 0; padding: 0; display: flex; flex-direction: column; }
+.pick-full { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.pick-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 8px; font-size: 16px; }
+.pick-search-wrap { padding: 0 16px 10px; }
+.pick-full .hotel-list { flex: 1; min-height: 0; max-height: none; overflow-y: auto; -webkit-overflow-scrolling: touch; margin: 0; padding: 0 12px 18px; }
+.pick-full .hotel-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: start;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 0 14px; height: 56px; margin-bottom: 8px; font-size: 15px; color: var(--text); font-family: inherit;
+}
+.pick-full .hotel-row.on { border-color: var(--amber); }
+.pick-full .hotel-row b { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The name starts where the sheet starts reading. «start» alone was not enough
+   once a Latin name carried dir="auto", so the right-hand case is explicit. */
+[dir="rtl"] .pick-full .hotel-row b { text-align: right; }
+[dir="ltr"] .pick-full .hotel-row b { text-align: left; }
+.pick-full .hr-tick { color: var(--amber); font-weight: 800; font-size: 16px; }
+.pick-full .hotel-row.add { background: transparent; border-style: dashed; color: var(--cyan); justify-content: center; font-weight: 700; }
+.pick-foot { padding: 10px 16px 16px; border-top: 1px solid var(--line); }
+.pick-foot .link { color: var(--muted); }
+
+/* A ticket whose trip date has passed: the cancel action is gone, and this one
+   quiet line says why so the screen does not read as broken. */
+.hint.closed-line { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+
+/* A ticket's own history: one line per change, who made it and when. */
+.hist { display: flex; flex-direction: column; gap: 10px; }
+.hist-row { display: flex; flex-direction: column; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.hist-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.hist-text { font-size: 14px; color: var(--text); }
+.hist-who { font-size: 12px; color: var(--muted); }
+
+/* The two new lists put one fact on each line; the shared .row keeps its
+   pieces inline for the boat list, so these say it themselves. */
+.row.stack .row-main > span { display: block; }
+.row.stack .row-amount { align-self: center; }
+
+/* The day's money in two clean lines: what came in, then what went back and
+   what stayed. Each figure keeps itself whole. */
+p.money-line { margin: 2px 0 12px; font-size: 12px; line-height: 1.7; color: var(--muted-2); }
+p.money-line .ml-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+p.money-line .ml-lb { flex: none; }
+p.money-line .ml-figs { direction: ltr; unicode-bidi: isolate; text-align: left; }
+p.money-line .ml-fig { white-space: nowrap; }
+
+@media print {
+  /* The CDWS notice as paper: monospaced and small enough that a full boat
+     fits one portrait sheet. */
+  .cdws-text { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 8pt; line-height: 1.35; white-space: pre-wrap; direction: ltr; text-align: left; margin: 6px 0 0; }
+}
+
+/* --- the day-close sheet -----------------------------------------------
+   One A4 portrait with the seller's whole day on it: a summary band, then a
+   line per ticket, then what was cancelled and what went back, then the two
+   signatures and the cash count. The sheet cuts its own pages in print.js
+   (dcPaginate), so these rules live outside @media print and measure the same
+   way in the probe as they do on paper. Everything is sized in pt for that
+   reason: a size in px would be measured at one width and printed at another. */
+.a4.page-dc, #print-area.page-dc { width: 194mm; max-width: 100%; color: #12222e; }
+.dc-foot-row td { background: #fff; border: 0; padding: 1.6mm 0 0; }
+.dc-foot-in { display: flex; justify-content: space-between; font-size: 7pt; color: #55636e; }
+/* The browser paginates this sheet: the column heads repeat, a ticket never
+   splits across two pages, and the notes-and-signatures block stays whole at the
+   end of the content instead of being pushed onto a page of its own. */
+.dc-table thead { display: table-header-group; }
+.dc-table tr { break-inside: avoid; page-break-inside: avoid; }
+.dc-mini, .dc-notes, .dc-sign { break-inside: avoid; page-break-inside: avoid; }
+.dc-head, .dc-band, .dc-rule { break-after: avoid; page-break-after: avoid; }
+/* A table footer repeats at the bottom of every printed page: the totals and
+   whose day it is, on page two as well as page one. */
+.dc-table tfoot { display: table-footer-group; }
+.dc-pg-mark { font-size: 8pt; color: #55636e; border-bottom: .5pt solid #b08a2e; padding-bottom: 1mm; margin-bottom: 2.5mm; }
+
+.dc-head { display: flex; align-items: center; gap: 4mm; padding-bottom: 2.5mm; }
+/* The day-close head carries the centre's logo at the size agreed for A4:
+   12mm, not the 14mm that made the head taller than its own rule. */
+.dc-head .doc-logo { flex: none; height: 12mm; width: auto; }
+.dc-titles { flex: 1 1 auto; text-align: center; }
+.dc-title { font-size: 19pt; font-weight: 800; color: #0d2b47; line-height: 1.1; }
+.dc-centre { font-size: 8.5pt; color: #a8801f; letter-spacing: 1.1pt; margin-top: .8mm; text-transform: uppercase; }
+.dc-meta { flex: none; min-width: 46mm; display: grid; gap: .9mm; font-size: 8pt; }
+.dc-meta div { display: flex; justify-content: space-between; gap: 3mm; border-bottom: .4pt dotted #c3cdd4; padding-bottom: .4mm; }
+.dc-meta span { color: #55636e; }
+.dc-meta b { color: #0d2b47; font-weight: 700; }
+.dc-rule { height: 1.8mm; border-top: 1.6pt solid #0d2b47; border-bottom: .7pt solid #b08a2e; margin-bottom: 3mm; }
+
+.dc-band { display: flex; flex-wrap: nowrap; gap: 1.8mm; margin-bottom: 3.5mm; }
+.dc-band > .dc-box { flex: 1 1 0; min-width: 0; }
+.dc-box { border: .5pt solid #c3cdd4; border-top: 1.4pt solid #0d2b47; border-radius: 1.5mm; padding: 1.4mm 1.2mm; text-align: center; background: #f7fafb; }
+.dc-box b { display: block; font-size: 13pt; color: #0d2b47; line-height: 1.1; }
+.dc-box-money b { font-size: 9.6pt; }
+.dc-box span { display: block; font-size: 6.8pt; color: #55636e; margin-top: .9mm; }
+.dc-cashline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2.4mm; border: .5pt solid #c3cdd4; border-right: 2pt solid #0d2b47; border-radius: 1.2mm; padding: 1.3mm 2mm; margin: 0 0 3mm; background: #f7fafb; break-inside: avoid; page-break-inside: avoid; }
+.dc-cash-lb { font-size: 7.6pt; color: #0d2b47; font-weight: 700; }
+.dc-cash-figs b { font-size: 9.4pt; color: #0d2b47; }
+.dc-cash-old { font-size: 7pt; color: #55636e; }
+.dc-cash-old b { font-size: 7.6pt; color: #0d2b47; }
+.sr-band { margin: 0 0 2.5mm; }
+.sr-band .dc-box b { display: inline; font-size: 9.6pt; white-space: nowrap; }
+.sr-band .dc-box { padding: 1.8mm 1.2mm; }
+@media print { .report-lines tfoot td.num { white-space: nowrap; } }
+@media print { .bl-doc + .bl-doc { break-before: page; page-break-before: always; } }
+@media (max-width: 340px) {
+  /* A 320 screen cut the trip name to «Orange Bay - سنور…»: let it take two
+     lines instead of clipping it. */
+  .report-table td, .report-table th { white-space: normal; word-break: break-word; }
+  .report-table { table-layout: fixed; }
+}
+.sr-note { font-size: 7.6pt; color: #55636e; margin: 0 0 2.5mm; }
+.sr-note b { color: #0d2b47; }
+.owed-ages { display: flex; flex-wrap: wrap; gap: 1.6mm 3mm; margin-top: 1.8mm; font-size: 11.5px; color: #55636e; }
+.owed-ages .nw { white-space: nowrap; }
+.home-cash { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 2px 10px; padding: 9px 13px; border-radius: 12px; background: rgba(176,138,46,.10); border: 1px solid rgba(176,138,46,.35); color: var(--muted); font-size: 13px; }
+.home-cash b { color: var(--amber); font-size: 15px; font-weight: 800; }
+@media print {
+  /* A report that fills two pages left its footer alone on a third, blank sheet.
+     Fixed in the print flow it costs no room, so it rides at the foot of the
+     page it belongs to and the empty sheet is gone. */
+  .sf.sr .sf-foot { position: fixed; bottom: 3mm; left: 4mm; right: 4mm; margin: 0; }
+}
+.dc-fig { white-space: nowrap; line-height: 1.25; }
+
+.dc-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 7.7pt; }
+.dc-table th, .dc-table td { border: .4pt solid #c3cdd4; padding: 1.05mm .7mm; vertical-align: middle; text-align: right; line-height: 1.22; }
+.dc-table thead th { background: #e8eef3; color: #0d2b47; font-weight: 700; font-size: 7.1pt; line-height: 1.2; }
+.dc-table tbody tr:nth-child(even) td { background: #fafcfd; }
+.dc-table tfoot td { background: #eef3f6; font-weight: 700; border-top: .9pt solid #0d2b47; }
+.dc-table .dc-money { text-align: left; white-space: nowrap; direction: ltr; }
+.dc-table .dc-num { text-align: center; }
+.dc-table .dc-ser { white-space: nowrap; font-size: 6.5pt; letter-spacing: -.1pt; }
+.dc-table .dc-guest { font-weight: 600; line-height: 1.2; }
+.dc-table .dc-boat { line-height: 1.15; font-size: 7pt; letter-spacing: -.1pt;
+  /* A name breaks between words and never inside one: break-word cut
+     a long centre name into two halves, and nowrap let it run over the
+     hotel column. */
+  white-space: normal; word-break: normal; overflow-wrap: normal; hyphens: none; }
+.dc-table .dc-method { text-align: center; white-space: normal; overflow-wrap: break-word;
+  /* «not recorded» was a single line in a narrow column and the page edge
+     cut it to «not recorde». The cell wraps now, on its own two lines. */
+  hyphens: none; }
+.dc-table .dc-empty { text-align: center; color: #66757f; padding: 3mm; }
+
+.dc-mini { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 7.7pt; margin-top: 2mm; }
+.dc-mini th, .dc-mini td { border: .4pt solid #c3cdd4; padding: 1.1mm .7mm; text-align: right; vertical-align: middle; }
+.dc-mini .dc-mini-head { background: #0d2b47; color: #fff; font-size: 8pt; letter-spacing: .3pt; border-color: #0d2b47; }
+.dc-mini thead + thead th { background: #e8eef3; color: #0d2b47; font-size: 7.1pt; }
+.dc-mini .dc-money { text-align: left; white-space: nowrap; direction: ltr; }
+.dc-mini .dc-ser { white-space: nowrap; font-size: 7pt; }
+.dc-mini .dc-guest { font-weight: 600; }
+.dc-mini .dc-empty { text-align: center; color: #66757f; }
+/* A sheet written left to right reads left to right: a label sits at the left
+   of its own column and a figure at the right of its own, so «Guest» and
+   «Amount» can never run together into one word. */
+[dir="ltr"] .dc-mini th, [dir="ltr"] .dc-mini td { text-align: left; }
+[dir="ltr"] .dc-mini .dc-money { text-align: right; }
+[dir="ltr"] .dc-table th, [dir="ltr"] .dc-table td { text-align: left; }
+[dir="ltr"] .dc-table .dc-num, [dir="ltr"] .dc-table .dc-money { text-align: right; }
+
+.dc-sign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; margin-top: 1.5mm; }
+.dc-sign-box span { display: block; font-size: 8pt; color: #0d2b47; font-weight: 700; }
+.dc-sign-box i { display: block; border-bottom: .8pt solid #0d2b47; height: 8mm; }
+
+/* --- the day close on the phone ----------------------------------------
+   The same six figures and the same lines the A4 prints, in the space a phone
+   has: the table scrolls sideways rather than losing a column, so what he
+   checks is what the paper will say. */
+.close-band { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 4px; }
+.close-band .cf { background: var(--card); border: 1px solid var(--line); border-top: 2px solid var(--amber); border-radius: 14px; padding: 9px 6px; text-align: center; }
+.close-band .cf b { display: block; font-size: 19px; color: var(--text); line-height: 1.15; }
+.close-band .cf span { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
+.close-band .cf.cf-money b { font-size: 12px; }
+.close-band .cf .cf-fig { display: block; white-space: nowrap; }
+.close-card { padding: 0; overflow: hidden; }
+.close-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.close-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 11.5px; }
+.close-table th, .close-table td { padding: 7px 6px; text-align: right; border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
+.close-table th { font-size: 13px; color: var(--muted); font-weight: 600; background: var(--card-2); }
+.close-table tfoot td { font-weight: 700; border-top: 1px solid var(--line); border-bottom: none; }
+.close-table .ct-money { text-align: left; direction: ltr; }
+.close-table .ct-num, .close-table .ct-method { text-align: center; }
+.close-table .ct-guest { white-space: normal; min-width: 96px; }
+.close-table .ct-empty { text-align: center; color: var(--muted-2); padding: 14px; }
+.close-mini { padding: 10px 0 4px; }
+.close-mini-head { font-size: 12.5px; color: var(--muted); margin: 0 12px 8px; font-weight: 600; }
+/* The two tables under the day close are a glance, not the record: one line per
+   row, so a long guest name cannot make one row taller than its neighbours. The
+   table scrolls sideways rather than folding a name onto a second line. */
+.close-mini-table { min-width: 0; }
+.close-mini-table td { vertical-align: middle; }
+.close-mini-table td.ct-guest { white-space: normal; min-width: 92px; }
+/* Every row is the same height: the guest's name on one line and the reason on
+   the next, with a dash where there is no reason, so a row with a reason and a
+   row without do not come out different sizes. */
+.close-mini-table .cell-sub { display: block; font-size: 11px; color: var(--muted-2); margin-top: 2px; }
+
+/* The setup card he was just sent to, marked for a moment so he knows which one
+   opened when the day sheet has several trips on it. */
+.card.form.setup-open { box-shadow: 0 0 0 2px var(--cyan); }
+
+/* The lines a seller writes on when something needs saying: the sheet is what
+   the manager reads at the door, and a note on it beats a phone call later. */
+.dc-notes { margin-top: 4mm; }
+.dc-notes-head { font-size: 8pt; font-weight: 700; color: #0d2b47; margin-bottom: 1.5mm; }
+.dc-notes-line { border-bottom: .4pt solid #c3cdd4; height: 4.5mm; }
+
+/* --- the morning pack: one document, two papers ------------------------- */
+@media print {
+  /* The pack carries both papers, so the area is as wide as the widest one and
+     every section states its own width in millimetres. max-width is off: a
+     section capped at the parent's width is a landscape table laid out in a
+     portrait box, which is exactly how its header came out clipped on the
+     left and its cells shifted. */
+  #print-area.page-pack { width: auto; max-width: none; }
+  /* Every sheet in a pack document starts its own page: without the break the
+     four boat lists ran on as one column and each one was cut at the page edge
+     — the header of the next list disappeared above the top of the paper. */
+  #print-area.page-pack > section { break-after: page; page-break-after: always; }
+  #print-area.page-pack > section:last-child { break-after: auto; page-break-after: auto; }
+}
+
+/* --- the shared sheet frame --------------------------------------------
+   One shape for every printed sheet: the mark, the Arabic title, the centre,
+   the date with its weekday, the print time and a gold rule, then the sheet's
+   own body, then the footer that names the centre, the form and the page. The
+   day close was built this way first; the rest now match it. */
+.sf { display: block; }
+.sf-head { display: flex; align-items: center; gap: 4mm; padding-bottom: 2mm; }
+.sf-head .doc-logo { flex: none; height: 12mm; width: auto; }
+.sf-titles { flex: 1 1 auto; text-align: center; }
+.sf-title { font-size: 17pt; font-weight: 800; color: #0d2b47; line-height: 1.15; }
+.sf-sub { font-size: 8pt; color: #55636e; margin-top: .6mm; }
+.sf-centre { font-size: 8pt; color: #a8801f; letter-spacing: 1pt; margin-top: .8mm; text-transform: uppercase; }
+.sf-phone { color: #55636e; letter-spacing: 0; margin-inline-start: 2mm; font-size: 7.5pt; unicode-bidi: isolate; }
+.doc-contact { color: #55636e; font-size: 7.5pt; unicode-bidi: isolate; }
+.sf-meta { flex: none; min-width: 46mm; display: grid; gap: .9mm; font-size: 8pt; }
+.sf-meta div { display: flex; justify-content: space-between; gap: 3mm; border-bottom: .4pt dotted #c3cdd4; padding-bottom: .4mm; }
+.sf-meta span { color: #55636e; }
+.sf-meta b { color: #0d2b47; font-weight: 700; }
+.sf-rule { height: 1.6mm; border-top: 1.4pt solid #0d2b47; border-bottom: .7pt solid #b08a2e; margin-bottom: 2.5mm; }
+.sf-foot { display: flex; justify-content: space-between; align-items: center; gap: 3mm; font-size: 8pt; color: #3c4a55; border-top: .4pt solid #c9d3da; padding-top: 1.2mm; margin-top: 2mm; }
+/* The company's name in the printed foot, quiet, between the centre's own name
+   and the page number. It never replaces them. */
+.sf-od { opacity: .75; letter-spacing: .3px; }
+
+.sf-info { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 2mm; }
+.sf-info td { border: .4pt solid #c3cdd4; padding: 1.2mm 1.4mm; vertical-align: top; }
+.sf-info span { display: block; font-size: 6.6pt; color: #55636e; }
+.sf-info b { display: block; font-size: 9pt; color: #0d2b47; min-height: 4mm; }
+.sf-counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2mm; margin-bottom: 2.5mm; }
+.sf-count { border: .5pt solid #c3cdd4; border-top: 1.4pt solid #0d2b47; border-radius: 1.5mm; padding: 1.2mm; text-align: center; background: #f7fafb; }
+.sf-count b { display: block; font-size: 12pt; color: #0d2b47; line-height: 1.1; }
+.sf-count span { display: block; font-size: 7pt; color: #55636e; margin-top: .6mm; }
+
+.sf-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 7.6pt; }
+.sf-table th, .sf-table td { border: .4pt solid #c3cdd4; padding: 1.2mm .8mm; text-align: right; vertical-align: middle; }
+.sf-table thead th { background: #e8eef3; color: #0d2b47; font-weight: 700; font-size: 7pt; line-height: 1.2; }
+.sf-table tbody tr:nth-child(even) td { background: #fafcfd; }
+.sf-table .c { text-align: center; }
+.sf-table .ltr { direction: ltr; }
+.sf-name { font-weight: 600; }
+/* A field the app does not hold is a line to write on, not a dash. */
+.sf-blank { display: block; border-bottom: .4pt dotted #9aa7b1; height: 3.4mm; }
+
+/* The ص / م pair in a boat head: each box with its own letter, in order, and
+   each pair its own run so bidi cannot swap them or strand the «ص». */
+.ds-slot { display: inline-flex; gap: 4mm; align-items: center; margin-inline-start: 0; }
+.ds-box { display: inline-flex; gap: .8mm; align-items: center; white-space: nowrap; unicode-bidi: isolate; }
+.ds-num.ds-cont {
+    /* «تابع» is a word, not a digit: it needs its own height and line box or
+       the ascenders of the Arabic are cut by the 5mm box the number uses. */
+    width: auto; height: auto; min-height: 5mm; line-height: 1.3; padding: .6mm 1.6mm; font-size: 6.6pt;
+  }
+
+/* A figure and its currency never break across a line. */
+.nw { white-space: nowrap; }
+
+/* A name is its own run: a number inside it can never reorder against the
+   party chip beside it. */
+.row-title { unicode-bidi: isolate; }
+
+/* One pair to a line in the close history: a label never leaves its figures and
+   no separator is left stranded at the start of a wrapped line. */
+.hist-money > .nw { display: block; }
+
+/* A close that has been overtaken by later money: the screen says so before he
+   prints, not after he has handed the paper over. */
+.close-stale { border-color: #2c3a4d; }
+.close-stale.on { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
+.close-stale .list-total { color: var(--amber); }
+
+/* The guest's own history: a quiet card, not a banner — it is a courtesy at the
+   desk, not something that should push the ticket down the screen. */
+.past-visits { border-color: #2c3a4d; }
+.past-visits .list-total { color: var(--cyan); }
+.past-visits .row { padding: 4px 0; }
+
+/* --- a stopped account, and the reception sheet ------------------------- */
+
+/* The lock a stopped phone shows instead of the app: no bookings, no accounts,
+   nothing to sell. It is a screen, not a warning on top of the work. */
+.stopped { padding: 30px 18px; text-align: center; }
+.stopped-title { font-size: 22px; color: #ff9b9b; margin: 6px 0 12px; }
+.stopped-body { font-size: 15px; line-height: 1.75; margin-bottom: 10px; }
+.stopped .primary, .stopped .ghost { display: block; width: 100%; margin-top: 10px; }
+.conflict-list { margin: 8px 0 6px; padding-inline-start: 18px; font-size: 13.5px; line-height: 1.75; }
+
+@media print {
+  .rs-meta { font-size: 10pt; margin-bottom: 5px; }
+  .rs-boat { margin-bottom: 5mm; break-inside: avoid; }
+  .rs-boat .rs-head { display: flex; gap: 7px; align-items: baseline; font-size: 10.5pt; margin-bottom: 3px;
+    flex-wrap: wrap; }
+  /* The boat name is the one thing in this head that can be a fused run of
+     letters: it gets its own box, allowed to shrink and to break inside a
+     word, so a long name wraps on the head's second line instead of being
+     cut at the page edge («…MarineD / ivingCenterBoat»). */
+  .rs-boat .rs-head .rs-boat-name { min-width: 0; overflow-wrap: anywhere; word-break: normal; }
+  .rs-boat .rs-head .ds-k { color: #555; font-size: 9pt; }
+  .rs-boat .rs-kind { display: flex; gap: 6px; align-items: baseline; font-size: 9.5pt; margin: 1mm 0 1mm; }
+  .rs-boat .rs-kind .ds-k { color: #555; font-size: 9pt; }
+  .rs-boat .ds-table { margin-bottom: 3mm; }
+  .rs-boat .ds-table td.eq { font-size: 9pt; }
+}
+
+/* --- the national ID --------------------------------------------------- */
+.ok-line { margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(24, 180, 160, 0.12); color: #9ff0e2; font-size: 13px; }
+.pp-long { display: inline-block; white-space: nowrap; font-size: 5pt; letter-spacing: -.15px; }
+/* Fourteen digits in the passport box of the review screen: at the field's own
+   type size the last digit sits outside the box, and the seller reading the
+   number back to the guest has to guess it. */
+#review-form input[name="passportNumber"] { font-size: 13px; letter-spacing: .2px; }
+
+/* Two ways in that are not the camera, side by side under it: a photo already
+   on the phone, or the fourteen digits of a national ID. Both are links, both
+   keep a 44px finger target, and neither label may wrap — a wrapped link reads
+   as two links. Where the pair genuinely cannot fit, the row stacks instead of
+   squeezing (checked at 320px). */
+.link-row { display: flex; align-items: center; justify-content: center; gap: 4px; margin: 2px 0 4px; }
+.link-row .link { min-height: 44px; display: inline-flex; align-items: center; padding: 6px 8px; white-space: nowrap; }
+.link-sep { color: var(--muted-2); font-size: 13px; }
+
+/* --- the product mark --------------------------------------------------
+   The pixel octopus, the wordmark and the lockup on the way in. Teal is the
+   product's colour; the app's amber stays the colour of the primary action, so
+   a button that spends money never looks like a logo. */
+.product-lock { display: flex; align-items: center; gap: 12px; direction: ltr; }
+.oct-mark { width: 62px; height: 62px; display: block; filter: drop-shadow(0 0 16px rgba(25, 195, 210, .28)); }
+.oct-mark .oc { fill: #19c3d2; }
+.oct-mark .oc.e { fill: #e9b94a; }
+.oct-word { font: 800 27px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 2px; color: var(--text); }
+.oct-word .k { color: #19c3d2; }
+
+/* «بدء من جديد»: the one control that deletes. It looks like what it is. */
+.danger-card { border: 1px solid rgba(255, 123, 114, .35); }
+button.primary.danger-btn { background: #ff7b72; color: #2b0b09; font-weight: 800; }
+button.ghost.danger-btn { background: transparent; border: 1px solid rgba(255, 123, 114, .55); color: #ff9b93; }
+
+/* Label and value in a printed sheet's head: the gap belongs to the label as a
+   margin, so «التاريخ» and the date can never run together on any print engine. */
+.sf-meta span, .dc-meta span { margin-inline-end: 2mm; }
+.sf-meta b, .dc-meta b { margin-inline-start: 2mm; }
+
+/* The centre's own name under the product mark on the way in: Octode is the
+   app, the centre is whose it is, so this line is small and quiet. */
+.brand-centre {
+  margin-top: 6px; text-align: center; font-size: 14px; font-weight: 600;
+  letter-spacing: .3px; color: var(--muted, #8fa3b8);
+}
+
+/* The licence strip: silent while everything is fine, one line when it is not. */
+.lic-strip { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; line-height: 1.5; text-align: center; }
+.lic-strip.warn { background: rgba(240, 179, 74, .14); color: #f0b34a; border: 1px solid rgba(240, 179, 74, .35); }
+.lic-strip.stop { background: rgba(255, 123, 114, .14); color: #ff9b93; border: 1px solid rgba(255, 123, 114, .4); }
+
+/* Settings: one list of blocks, all the same shape and the same air between
+   them. The blocks used to sit edge to edge and read as one stuck mass. */
+.set-list { display: flex; flex-direction: column; gap: 14px; padding-bottom: 10px; }
+.set-list > .card, .set-list > .set-row { border-radius: 16px; }
+.set-line { padding: 12px 16px; }
+.set-row {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 16px; text-align: start; background: #10283b;
+  border: 1px solid #1b3a52; color: inherit; font: inherit; cursor: pointer;
+  min-height: 64px;
+}
+.set-row .set-ico { flex: none; display: flex; align-items: center; color: #7fe3e8; }
+.set-row .set-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.set-row .set-main b { font-size: 16px; font-weight: 700; }
+.set-row .set-sub {
+  display: block;
+  font-size: 12.5px; color: #9fb3c4; font-weight: 400;
+}
+/* A long centre name gets its own line and the phone · website sit under it,
+   so a wrapped line never leaves a separator stranded at its start. */
+.set-row .set-sub-name { display: block; }
+.set-row .set-sub-meta {
+  display: block; margin-top: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.set-row .set-dot { opacity: .5; margin: 0 6px; }
+.set-row .set-chev { flex: none; color: #7f93a5; font-size: 20px; line-height: 1; }
+/* The one row that destroys what is on the phone: red edge, red icon, and the
+   confirm sheet behind it. Every other data row is safe to press. */
+.set-row.danger { background: rgba(229, 72, 77, .09); border-color: rgba(229, 72, 77, .45); }
+.set-row.danger .set-ico { color: #ff9b93; }
+.set-row.danger b { color: #ffb4ae; }
+/* A second grey line, for the state of a thing rather than what it does. */
+.set-row .set-sub-state { display: block; margin-top: 2px; font-size: 12px; color: #7f93a5; }
+/* A yes that destroys what is on the phone is red, never the gold of a normal
+   next step: the colour is the last warning before the tap. */
+.primary.danger-solid { background: #e5484d; border-color: #e5484d; color: #fff; }
+
+/* The red dot in the top bar: this phone is not in step with the server. It
+   appears on its own and disappears on its own — nothing to tap. */
+.health-dot {
+  width: 9px; height: 9px; border-radius: 50%; background: #e5484d;
+  box-shadow: 0 0 0 3px rgba(229, 72, 77, .18);
+  margin-inline-start: 7px; flex: none;
+}
+.health-dot[hidden] { display: none; }
+
+/* The company's name at the foot of every screen: the same quiet grey as the
+   storage line, so it reads as a watermark and never as a button. */
+/* The mark at the end of a screen: its name, and the app's name under it. It is
+   the end of the page, not a footer band: the full-width rule over it made a
+   short page look like a footer that had come loose in the middle of the
+   screen, so the rule is gone and the pair sits quietly under the content. */
+.app-foot {
+  text-align: center; font-size: 12px; color: #7f93a5;
+  letter-spacing: .5px; padding: 6px 0 10px;
+}
+
+/* --- the dive list's rows, on the phone --------------------------------
+   One line per guest: who he is and what the ticket says about him on the
+   left, the three things the desk types on the right. The inputs are narrow
+   because they hold a gas, a blend and a tank number, nothing longer. */
+.dl-rows { padding: 6px 10px; }
+.dl-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line-soft); }
+.dl-row:last-child { border-bottom: none; }
+.dl-who { flex: 1 1 auto; min-width: 0; }
+.dl-who b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+.dl-who span { font-size: 11.5px; color: var(--muted); }
+.dl-in { display: flex; gap: 4px; flex: 0 0 auto; }
+.dl-in input { width: 56px; text-align: center; }
+
+/* --- the papers: a grid of tiles ---------------------------------------
+   One tile per paper, two to a row: the form code small at the top, the name,
+   and one line saying what it is. The tile is the button, so the grid grows by
+   adding a tile and nothing else moves. */
+.paper-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 4px 2px 8px; }
+.paper-tile {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
+  text-align: start; font-family: inherit; color: inherit; cursor: pointer;
+  background: var(--card, #0f2338); border: 1px solid var(--line); border-radius: 14px;
+  padding: 12px 12px 14px; min-height: 104px;
+}
+.paper-tile:active { transform: scale(.99); }
+.paper-tile .pt-code { font-size: 12px; letter-spacing: .4px; color: var(--muted); }
+.paper-tile b { font-size: 14.5px; line-height: 1.25; }
+.paper-tile .pt-line { font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+
+/* --- the papers: one card each, opening in place ---------------------
+   The same card and the same row as the settings list — icon, a bold name, a
+   grey line under it, the chevron at the end — because that is the shape he
+   already reads every day. The card is the button: the paper's body opens
+   under it and nothing leaves the screen. The form code is the small line at
+   the foot, the way a code belongs on a paper, not above its name. */
+.paper-card { padding: 0; overflow: hidden; }
+.paper-head {
+  display: flex; align-items: flex-start; gap: 12px; width: 100%;
+  padding: 15px 16px; text-align: start; background: none; border: 0;
+  color: inherit; font: inherit; cursor: pointer;
+}
+.paper-head:active { background: rgba(127, 227, 232, .04); }
+.paper-head .set-ico { flex: none; display: flex; align-items: center; color: #7fe3e8; margin-top: 3px; }
+.paper-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.paper-main b { font-size: 15.5px; font-weight: 700; line-height: 1.3; }
+.paper-line { font-size: 12.5px; line-height: 1.5; color: #9fb3c4; }
+.paper-needs { font-size: 11.5px; line-height: 1.45; color: #7f93a5; }
+.paper-head .set-chev {
+  flex: none; color: #7f93a5; font-size: 20px; line-height: 1;
+  margin-top: 2px; transition: transform .15s ease;
+}
+.paper-card.open .set-chev { transform: rotate(90deg); }
+.paper-body {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 12px 16px 14px; border-top: 1px solid #1b3a52;
+}
+.paper-body[hidden] { display: none; }
+.paper-body .btn-row { margin: 2px 0 0; }
+.paper-code { padding: 0 16px 10px; font-size: 12px; letter-spacing: .4px; color: #5f7488; }
+
+/* The diving half of the booking form: the kit is six ticks, one to a row.
+   Two columns put «Mask and fins» and «Regulator» under their own boxes on a
+   narrow phone and cut the English off at the edge; one row per item reads the
+   same in both directions, the box at the start of the line — right in Arabic,
+   left in English — and the label gets the rest of the width to wrap in. */
+.kit-grid { display: grid; grid-template-columns: 1fr; gap: 4px; margin-bottom: 10px; }
+.kit-grid .check {
+  margin: 0; padding: 7px 2px; gap: 12px; align-items: center;
+  font-size: 14px; line-height: 1.35;
+}
+.kit-grid .check span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.kit-grid .check input { width: 22px; height: 22px; margin: 0; }
+.seg.s3 { grid-template-columns: 1fr 1fr 1fr; }
+
+/* The dive card and the kit are needed on a real dive ticket and are noise on
+   every other one: one closed row holds them, and the name, the price and the
+   money stay where they were. */
+details.more { margin: 2mm 0 0; }
+details.more > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 12px; background: var(--field); font-weight: 700; font-size: 14px; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::after { content: '+'; font-weight: 700; opacity: .7; }
+details.more[open] > summary::after { content: '−'; }
+
+/* The ticket's send line and button: a strip that stops above the bottom bar and
+   stays there while the ticket scrolls under it. Reserving space below the
+   button only made the page longer — the button itself still ended up behind
+   the bar. Sticky is what puts the control above it with no scroll. */
+.send-block {
+  position: sticky;
+  bottom: calc(var(--nav-h) + 10px);
+  z-index: 6;
+  background: var(--bg);
+  padding: 8px 0 10px;
+  margin-bottom: calc(var(--nav-h) + 10px);
+}
+
+/* A checkbox with a sentence beside it: the sentence wraps, the box does not
+   move. At 412px the English of «a sheet per seller» ran 7px past its card and
+   the last word was cut. */
+label.row-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+label.row-check input[type="checkbox"] {
+  flex: 0 0 auto;
+  margin-top: 3px;
+}
+
+/* A select is the app's field, not the browser's: the native arrow and the
+   system chrome go, exactly as they already do inside .form. A file field keeps
+   its own button but wears the app's clothes. */
+select { appearance: none; -webkit-appearance: none; background-image: none; }
+input[type="file"] { width: 100%; font-size: 13px; color: var(--muted); }
+input[type="file"]::file-selector-button {
+  margin-inline-end: 10px; padding: 9px 14px; border-radius: 11px;
+  border: 1px solid var(--line); background: var(--field); color: var(--text);
+  font: inherit; font-size: 13px; cursor: pointer;
+}
+
+/* A file field the app owns. The browser's own «Choose File» button was the last
+   control on the centre screen that looked like a browser and not like the app:
+   the input stays for the picker, and the face is the app's. */
+.file-shell { position: relative; display: block; margin-top: 8px; }
+.file-native { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.file-face {
+  display: flex; align-items: center; gap: 10px; min-height: 48px; box-sizing: border-box;
+  padding: 0 14px; background: var(--field); border: 1px solid var(--line); border-radius: 14px;
+}
+.file-btn {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  height: 34px; padding: 0 14px; border-radius: 10px;
+  background: rgba(34, 211, 238, 0.12); color: var(--cyan); font-weight: 700; font-size: 13.5px;
+}
+.file-name { flex: 1; min-width: 0; color: var(--muted-2); font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[dir="rtl"] .file-name { text-align: right; }
+
+/* The release, on the Chamber's own sections: a heading, the paragraph it
+   carries, and the affirmations as a small YES/NO table the guest fills. */
+.rl-sec { margin: 8px 0 0; }
+.rl-sec > b { display: block; font-size: 10.2pt; letter-spacing: 0.5px; margin-bottom: 3px; }
+.rl-sec > p { margin: 0 0 4px; font-size: 9.2pt; line-height: 1.38; }
+.rl-aff { margin-top: 6px; }
+.rl-aff td, .rl-aff th { font-size: 8.8pt; padding: 2px 6px; line-height: 1.28; }
+.rl-box { display: inline-block; width: 11px; height: 11px; border: 1px solid #333; }
+.rl-guest { margin-top: 8px; }
+/* The signature lines are the part the guest fills by hand: room for a pen,
+   and a label that wraps instead of squeezing the line to nothing. */
+.rl-sign td { height: 28px; font-size: 9pt; }
+.rl-sign .md-lab { padding-right: 6px; line-height: 1.2; }
+
+/* ---------- the front door ----------
+   The first thing a centre sees: the mark, one line about what the app is, the
+   language switch, one field and one button. Nothing else, and nothing that
+   belongs to a working screen. */
+.welcome { display: flex; flex-direction: column; align-items: center; width: 100%; gap: 6px; padding-top: 4px; }
+.welcome .product-lock { margin-bottom: 2px; }
+.welcome-line { margin: 0 0 2px; max-width: 30ch; text-align: center; font-size: 14.5px; line-height: 1.6; color: var(--muted); }
+.welcome .lang-pill { margin: 0 0 8px; }
+.welcome #join-form { margin: 0; }
+
+/* A centred screen (welcome, sign-in, setup) is not a working screen: the date,
+   the clock and the wind belong to the app's day, not to a welcome. */
+body.no-nav .topstrip { display: none; }
+
+/* ---------- the physician's page (SW-MD-01, page 2) ----------
+   The Chamber's boxes A to G. Its own sheet, so the guest's questionnaire stays
+   one page and the doctor gets the follow-up questions on theirs. */
+.a4.page-md .md-page2 { page-break-before: always; }
+.a4.page-md .md-bsec { margin: 1.6mm 0 0; }
+.a4.page-md .md-bhead { display: block; font-size: 7.6pt; letter-spacing: .2px; margin: 0 0 .6mm; }
+.a4.page-md .md-bgrid th { font-size: 6.8pt; padding: .4mm .5mm; }
+.a4.page-md .md-bgrid td { font-size: 6.6pt; padding: .3mm 1mm; line-height: 1.16; }
+/* Seven boxes of follow-up questions fit one sheet in two columns; one column
+   pushed boxes F and G onto a third page. */
+.a4.page-md .md-bcols { column-count: 2; column-gap: 6mm; }
+.a4.page-md .md-bsec { break-inside: avoid; }
+/* Russian runs longer than English or German on the same questions, and it was
+   the one language whose questionnaire spilled onto a second page. */
+.a4.page-md.md-lang-ru .md-grid td, .a4.page-md .md-lang-ru .md-grid td { font-size: 7.7pt; padding: .6mm 1.4mm; }
+.a4.page-md .md-lang-ru .md-statement { font-size: 7.5pt; line-height: 1.2; }
+
+/* --- one design system for the screen UI -------------------------------
+   Everything below is screen-only: @media print is untouched so the
+   papers keep their own typography. Tokens are the only place a number
+   for type, spacing, radius or control height should live. */
+:root{
+  /* type scale */
+  --t-11:11px; --t-125:12.5px; --t-135:13.5px; --t-15:15px; --t-16:16px;
+  --t-17:17px; --t-20:20px; --t-24:24px;
+  /* spacing scale */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px;
+  /* radii */
+  --r-card:18px; --r-btn:16px; --r-btn2:14px; --r-chip:999px; --r-field:13px;
+  /* control heights */
+  --h-primary:54px; --h-primary-big:60px; --h-secondary:47px; --h-chip:40px; --h-field:49px;
+  /* one shadow for anything that floats */
+  --sh-1:0 6px 18px rgba(0,0,0,.18);
+  --sh-2:0 10px 30px rgba(0,0,0,.28);
+}
+@media screen{
+  /* cards: one shape */
+  .card, .trip-card, .set-list > .card, .chart-card, .rank-card, .log-day, .close-mini, .sheet-rows{
+    border-radius: var(--r-card) !important;
+  }
+  .card, .trip-card{ padding: var(--s-4); border: none; }
+  .set-list > .card{ border-radius: var(--r-card) !important; }
+  /* buttons: three shapes */
+  .btn-amber, button.primary, button.cyan{
+    height: var(--h-primary); padding: 0 var(--s-4); border-radius: var(--r-btn);
+    font-size: var(--t-17); line-height: 1; box-sizing: border-box;
+  }
+  button.primary.big{ height: var(--h-primary-big); padding: 0 var(--s-4); font-size: var(--t-17); }
+  button.cyan{ font-size: var(--t-16); }
+  button.ghost{
+    height: var(--h-secondary); padding: 0 var(--s-4); border-radius: var(--r-btn2);
+    font-size: var(--t-16); line-height: 1; box-sizing: border-box;
+  }
+  button.ghost.small, button.link{ height: var(--h-chip); min-height: var(--h-chip); font-size: var(--t-135); padding: 0 var(--s-3); }
+  .chip-btn{
+    height: var(--h-chip); min-height: var(--h-chip); padding: 0 var(--s-3);
+    border-radius: var(--r-chip); font-size: var(--t-125); box-sizing: border-box;
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--s-1);
+  }
+  button:disabled, .chip-btn:disabled{ opacity: .45; filter: grayscale(.35); }
+  /* fields: one shape */
+  .form input:not([type=hidden]):not([type=checkbox]):not([type=radio]),
+  .form select, .form textarea, input.field, select.field, textarea.field{
+    height: var(--h-field); border-radius: var(--r-field); font-size: var(--t-16);
+    box-sizing: border-box;
+  }
+  .form textarea, textarea.field{ height: auto; min-height: 96px; padding: var(--s-3); line-height: 1.4; }
+  /* empty and loading: one shape, one wording pattern */
+  .empty, .c-empty{
+    padding: var(--s-5) var(--s-2); color: var(--muted); text-align: center;
+    font-size: var(--t-15); line-height: 1.6;
+  }
+}
+@media screen{
+  /* every remaining field on a screen, including the ones outside .form */
+  .filters input, .filters select{
+    height: var(--h-field); padding: 0 var(--s-3); font-size: var(--t-16); box-sizing: border-box;
+  }
+  .field-grid input:not([type="checkbox"]):not([type="radio"]), .field-grid select,
+  .pick-field, .field-grid .date-shell, .field-grid .date-shell input[type="date"]{
+    height: var(--h-field); border-radius: var(--r-field); font-size: var(--t-16); box-sizing: border-box;
+  }
+  #app select, .sheet select{
+    height: var(--h-field); border-radius: var(--r-field); font-size: var(--t-16);
+    padding: 0 var(--s-3); box-sizing: border-box; font-family: inherit;
+  }
+  input[type="file"]{ font-size: var(--t-135); }
+  /* one card background: no second navy */
+  .set-list > .card, .set-row, .card{ background: var(--card); }
+}
+@media screen{
+  /* A chip is a label on a line of text, not a control: it never grows to a
+     thumb height and never spills over the line under it. */
+  .chip, .chip.st-chip{
+    display: inline-flex; align-items: center; justify-content: center;
+    height: auto; min-height: 0; padding: 2px 9px; font-size: var(--t-125);
+    line-height: 1.35; vertical-align: middle; box-sizing: border-box;
+  }
+  .row .chip, .row-title .chip{ margin-inline-start: var(--s-1); }
+}
+@media screen{
+  /* a stacked row reads from the start edge, never centred */
+  .row.stack .row-main{ text-align: start; }
+}
+@media screen{
+  /* The serial is written left-to-right but sits at the row's start edge:
+     in Arabic that is the right, in English the left. */
+  :dir(rtl) .row .serial-line{ text-align: right; }
+  :dir(ltr) .row .serial-line{ text-align: left; }
+}
+@media screen{
+  /* A file picker is the app's field: same height, same radius, same border,
+     and its button wears the app's clothes instead of the browser's. */
+  input[type="file"]{
+    height: var(--h-field); width: 100%; box-sizing: border-box;
+    border: 1px solid var(--line); border-radius: var(--r-field); background: var(--field);
+    color: var(--muted); font-size: var(--t-135); padding: 0 var(--s-2);
+  }
+  input[type="file"]::file-selector-button{
+    margin-inline-end: var(--s-2); height: 36px; padding: 0 var(--s-3);
+    border-radius: 11px; border: 1px solid var(--line); background: #0e2f4d;
+    color: #cfe6f2; font: inherit; font-size: var(--t-135); cursor: pointer;
+  }
+}
+/* The printed ticket is the printable version of the app's ticket: white paper,
+   the app's navy ink, the gold rule, the app's card corner and its row order.
+   Navy fill stays on the phone, the image and the email; paper keeps the design
+   without the ink. */
+@media print {
+  .a4.page-dt .dt-sheet { color: #0d2b47; }
+  .a4.page-dt .dt-copy { border: 1pt solid #c3cdd4; border-radius: 4mm; padding: 2.4mm 3mm 1.6mm; }
+  .a4.page-dt .dt-head { border-bottom: 1.4pt solid #b8912f; padding-bottom: 1.8mm; }
+  .a4.page-dt .dt-centre { color: #0d2b47; font-size: 14pt; letter-spacing: -.2px; }
+  .a4.page-dt .dt-contact { color: #55636e; }
+  .a4.page-dt .dt-kind b { color: #0d2b47; }
+  .a4.page-dt .dt-kind span { color: #55636e; }
+  .a4.page-dt .dt-logo, .a4.page-dt .dt-qr { border: .7pt solid #c3cdd4; border-radius: 2.4mm; }
+  .a4.page-dt .dt-lead { padding: 1.4mm 0 .6mm; }
+  .a4.page-dt .dt-lead .dt-cell span { font-size: 6.6pt; color: #55636e; letter-spacing: .3px; }
+  .a4.page-dt .dt-lead .dt-cell b { font-size: 15pt; font-weight: 800; color: #0d2b47; line-height: 1.1; }
+  .a4.page-dt .dt-cell span { color: #55636e; }
+  .a4.page-dt .dt-cell b { color: #0d2b47; }
+  .a4.page-dt .dt-dive { background: #e8eef3; border-radius: 3mm; }
+  .a4.page-dt .dt-dive .dt-cell span { color: #55636e; }
+  .a4.page-dt .dt-balance { border-top: 1.2pt solid #b8912f; }
+  .a4.page-dt .dt-balance b { color: #0d2b47; }
+}
+@media print {
+  .a4.page-dt .dt-mono {
+    flex: 0 0 auto; width: 12mm; height: 12mm; border-radius: 3mm;
+    background: #0d2b47; color: #e9b94a; font-size: 16pt; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+}
